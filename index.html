@@ -82,6 +82,11 @@ nav [aria-pressed=true]::after {
 }
 #migration>.glyph {color:var(--blue)}
 #migration button {margin-left:auto}
+.scope-warning {
+  margin-top:10px;padding:8px 12px;border-left:3px solid #d28700;border-radius:4px;
+  background:color-mix(in srgb,#e9a100 12%,var(--panel));color:var(--text);font-size:13px;
+}
+#fields .scope-warning {margin:0}
 .workspace {display:grid;grid-template-columns:clamp(298px,25.5vw,360px) minmax(0,1fr);gap:20px;padding-bottom:24px}
 .panel {background:var(--panel);border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
 aside {display:flex;flex-direction:column;min-height:520px;align-self:start;position:sticky;top:12px;height:calc(100dvh - 174px);max-height:740px}
@@ -312,7 +317,7 @@ footer button {min-width:80px}
     </div>
     <div id="migration" hidden>
       <i data-icon="check"></i>
-      <span role="status"><b>Legacy device groups migrated.</b> Review the group names and download PolicyGroups.xml to save the conversion.</span>
+      <span role="status"></span>
       <button class="icon" aria-label="Dismiss migration notice"><i data-icon="x"></i></button>
     </div>
     <div class="workspace">
@@ -404,6 +409,46 @@ function migrateGroups(legacy) {
     }
   });
   return root;
+}
+
+// Older Windows rules can put descriptors directly in an assignment list.
+// A single descriptor needs no assumption about how multiple values combine.
+function migrateRuleAssignments(root) {
+  const groups = [];
+  let repaired = 0;
+  for (const rule of children(root, 'PolicyRule')) {
+    const start = groups.length;
+    for (const [i, tag] of listNames.entries()) {
+      const list = child(rule, tag);
+      const [descriptor, other] = children(list);
+      if (!descriptor || other || !descriptors.includes(descriptor.tagName) ||
+          descriptor.children.length || !descriptor.textContent.trim() || list.attributes.length) continue;
+
+      const group = xmlNode(rule, 'Group');
+      group.setAttribute('Id', newId());
+      group.setAttribute('Type', 'Device');
+      const name = value(rule, 'Name') || 'Device group';
+      const descriptorList = xmlNode(group, 'DescriptorIdList');
+      group.append(xmlNode(group, 'Name', name + (i ? ' — excluded' : ' — included')),
+        xmlNode(group, 'MatchType', 'MatchAny'), descriptorList);
+      list.replaceChild(xmlNode(list, 'GroupId', idOf(group)), descriptor);
+      descriptorList.append(descriptor);
+      groups.push(group);
+    }
+
+    // Microsoft's WPD example reuses one entry GUID for Deny and AuditDenied.
+    if (groups.length === start) continue;
+    const seen = new Set();
+    for (const entry of entries(rule)) {
+      const id = key(idOf(entry));
+      if (guid.test(id) && seen.has(id)) {
+        entry.setAttribute('Id', newId());
+        repaired++;
+      }
+      seen.add(id);
+    }
+  }
+  return {groups, repaired};
 }
 
 function parseFile(source) {
@@ -556,7 +601,6 @@ function checkDownload(kind) {
         if (!desc.length || desc.some(d => !d.textContent.trim() && !d.children.length)) throw Error('Add a device descriptor with a value.');
       } else {
         const included = refs(item, 'IncludedIdList');
-        if (!included.length) throw Error('Include at least one device group.');
         const ids = [...included, ...refs(item, 'ExcludedIdList')].map(formatId).map(key);
         if (new Set(ids).size !== ids.length) throw Error('Remove duplicate group assignments.');
         const entries = children(item, 'Entry');
@@ -741,6 +785,8 @@ function removeItem() {
   }, 'Delete');
 }
 
+const scopeWarning = '<p class="scope-warning" role="status"><b>No included groups.</b> This rule may apply broadly. Check its scope and your default enforcement setting before deployment.</p>';
+
 function assignmentFields(rule) {
   const groups = items('groups').filter(g => (g.getAttribute('Type') || 'Device') === 'Device');
   const ids = new Map(groups.map(g => [key(idOf(g)), idOf(g)]));
@@ -750,6 +796,7 @@ function assignmentFields(rule) {
     <div class="pair by-id">${input('manual','Group ID', '', 'placeholder="Paste a GUID"')}
     ${select('mode','Assign as',listNames,listNames[0],{IncludedIdList:'Include',ExcludedIdList:'Exclude'})}
     <button type="button" class="outline" id="attach">Add</button></div>
+    ${scopeWarning}
     <small>Devices must match all included groups. Any excluded group removes a device from scope.</small>`;
 }
 
@@ -769,15 +816,20 @@ function addId() {
   $('#error').textContent = '';
 }
 function bindAssignments() {
-  $('#attach').onclick = () => {
-    try { addId(); } catch (e) { $('#error').textContent = e.message; }
+  const updateScope = () => {
+    const included = [...document.querySelectorAll('select[data-id]')].some(line => line.value === listNames[0]);
+    $('#fields .scope-warning').hidden = included;
   };
+  $('.group-picker').onchange = updateScope;
+  $('#attach').onclick = () => {
+    try { addId(); updateScope(); } catch (e) { $('#error').textContent = e.message; }
+  };
+  updateScope();
 }
 function saveAssignments(rule) {
   if (field('manual')) addId();
   const lines = [...document.querySelectorAll('select[data-id]')];
   const assignments = listNames.map(list => lines.filter(line => line.value === list).map(line => formatId(line.dataset.id)));
-  if (!assignments[0].length) throw Error('Include at least one group by name or ID.');
   listNames.forEach((list, i) => {
     const target = child(rule, list) || rule.insertBefore(xmlNode(rule, list),
       (!i && child(rule, listNames[1])) || child(rule, 'Entry') || null);
@@ -1018,9 +1070,9 @@ function editXml() {
       const changes = groupIdChanges(root);
       updateRuleReferences(changes);
       if (previous) selectedId = changes.get(key(selectedId)) || selectedId;
-      if (migrated) $('#migration').hidden = false;
     }
     policy[view] = root;
+    applyMigration(migrated, kind === 'rules' ? root : null);
     selected[view] = previous && items(view).find(el => same(idOf(el),selectedId));
     change();
   }, 'Apply XML', true);
@@ -1156,10 +1208,14 @@ function entryRow(entry, i) {
 
 function ruleBody(rule) {
   const rows = entries(rule);
+  const lists = listNames.map(tag => children(child(rule, tag)));
+  const inline = lists.some(list => list.some(el => el.tagName !== 'GroupId'));
   return `<div class="assign">
-    <div class="section"><h2>Group assignments</h2>${button('assign','edit','Edit groups')}</div>
-    ${listNames.map((k,i) => `<div class="assignment"><span>${i ? 'Excluded' : 'Included'}</span>
-      <div>${refs(rule,k).map(groupChip).join('') || 'None'}</div></div>`).join('')}
+    <div class="section"><h2>Group assignments</h2>${inline ? button('xml','code','Edit in XML') : button('assign','edit','Edit groups')}</div>
+    ${lists[0].length ? '' : scopeWarning}
+    ${lists.map((list,i) => `<div class="assignment"><span>${i ? 'Excluded' : 'Included'}</span>
+      <div>${list.map(el => el.tagName === 'GroupId' ? groupChip(el.textContent.trim()) :
+        `<span class="chip">${escapeHtml(el.tagName)} · ${escapeHtml(el.textContent.trim())}</span>`).join('') || 'None'}</div></div>`).join('')}
     </div>
     <div class="section table-title"><h2>Access entries <span class="count">${rows.length}</span></h2>${button('add-row','plus','Add entry')}</div>
     <div class="table-wrap"><table><thead><tr><th>Action</th><th>Access</th><th>Mask</th><th>Applies to</th><th>Options</th><th></th></tr></thead>
@@ -1212,6 +1268,25 @@ function download(kind) {
   }
 }
 
+function applyMigration(legacyGroups, rules) {
+  const {groups, repaired} = migrateRuleAssignments(rules);
+  if (!legacyGroups && !groups.length) return;
+  const messages = [];
+  dirty.add('groups');
+  if (legacyGroups) messages.push('Legacy device groups migrated.');
+  if (groups.length) {
+    policy.groups.append(...groups);
+    dirty.add('rules');
+    messages.push('Legacy rule assignments migrated to ' + plural(groups.length, 'device group') + '.');
+    if (repaired) messages.push('Duplicate entry IDs were replaced.');
+    messages.push('Review the groups and download both XML files.');
+  } else {
+    messages.push('Review the group names and download PolicyGroups.xml to save the conversion.');
+  }
+  $('#migration [role="status"]').textContent = messages.join(' ');
+  $('#migration').hidden = false;
+}
+
 function importFiles(files) {
   const incoming = {};
   const migrated = files.some(file => file.migrated);
@@ -1228,8 +1303,8 @@ function importFiles(files) {
       selected[kind] = undefined;
       dirty.delete(kind);
     }
-    if (incoming.groups) $('#migration').hidden = !migrated;
-    if (migrated) dirty.add('groups');
+    if (incoming.groups) $('#migration').hidden = true;
+    applyMigration(migrated, incoming.rules);
     switchTo(incoming.rules ? 'rules' : 'groups');
     notify('Imported ' + kinds.map(fileName).join(' and '));
   };

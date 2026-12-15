@@ -13,11 +13,17 @@ Create and edit Microsoft Defender for Endpoint Device Control policies for Wind
 
 The samples generate fresh IDs when the page loads. Save both files from the same session and replace example values such as `EXAMPLE0001` with your own device identifiers.
 
-## Legacy device groups
+## Rules without included groups
+
+You can save a rule with no included groups. The editor warns you because the rule may apply broadly. Check exclusions, entry conditions, and default enforcement before deployment. Microsoft’s [Audit Default Deny example](https://github.com/microsoft/mdatp-devicecontrol/blob/main/windows/printer/Audit%20Default%20Deny.md) uses empty inclusion and exclusion lists.
+
+## Legacy XML
 
 Import a legacy `DeviceGroups.xml` with a `<Groups>` root to convert it to `<PolicyGroups>`. The editor preserves group IDs, descriptors, and existing names. It fills in missing types with `Device` and uses the first comment directly inside each unnamed group as its name. Groups without a comment get a numbered name.
 
-A banner confirms the conversion. Review the names and download `PolicyGroups.xml` to save it. The original file stays unchanged.
+Windows rules already using `PolicyRules` and `GroupId` need no conversion. Some older rules, such as [Microsoft’s portable device example](https://github.com/microsoft/mdatp-devicecontrol/blob/main/windows/device/Intune%20OMA-URI/Scenario%207%20WPD%20Policy%20Sample%2C%20e.g.%20iPhone.xml), put a device descriptor directly in an inclusion or exclusion list. The editor moves a single inline descriptor into a new group and inserts its ID in the rule. If entries in that converted rule share an ID, the first keeps it and subsequent duplicates get new IDs. Mixed or multi-descriptor lists stay intact and are editable in **View XML**.
+
+A banner confirms conversion. Review the generated groups and download both XML files if rule assignments changed. The original files stay unchanged.
 
 ## Offline use and privacy
 
