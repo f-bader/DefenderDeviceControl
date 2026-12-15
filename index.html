@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Device Control · Defender policy editor</title>
+  <style>
+* {box-sizing:border-box}
+body {
+  color-scheme:light;
+  --bg:#f4f6fa; --panel:#fff; --fg:#1a2535; --text:#303c4d; --sub:#606d80;
+  --line:#e1e6ee; --edge:#cbd2dc; --soft:#f6f8fb; --blue:#0869c5; --select:#eaf4ff;
+  --accent:#066ccc; --hover:#f1f5fa; --shadow:0 2px 6px #24364e07,0 1px 2px #24364e05;
+  margin:0; color:var(--text); background:var(--bg); font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+}
+body.dark {
+  color-scheme:dark;
+  --bg:#101823; --panel:#1b2635; --fg:#f1f6fc; --text:#e1e7ef; --sub:#afbed1;
+  --line:#324155; --edge:#526379; --soft:#222f40; --blue:#78bdff; --select:#163b5e;
+  --hover:#243449; --shadow:none;
+}
+[hidden] {display:none!important}
+h1,h2,p {margin:0}
+h1,h2,b,strong,th {color:var(--fg);font-weight:600}
+h1 {font-size:21px;letter-spacing:-.4px;line-height:1.35;overflow-wrap:anywhere}
+h2 {display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.2px}
+.glyph {width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+.down,.external {width:14px;height:14px}
+button,input,textarea,select {font:inherit;color:inherit}
+button,.docs {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  border:1px solid var(--edge);background:var(--panel);border-radius:5px;font-weight:500;
+  min-height:35px;padding:6px 13px;white-space:nowrap;transition:background .12s;
+}
+button:hover {background:var(--hover)}
+button:focus-visible,a:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+button.primary {background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+button.primary:hover {background:#0759aa}
+button.icon,.link,.plain,.remove,.docs,nav button,.item {background:transparent;border:none}
+button.icon {padding:6px;min-height:30px;color:var(--sub)}
+button.icon:hover,.link:hover {background:var(--select);color:var(--blue)}
+.link,.remove {color:var(--blue);font-weight:600;padding:4px 7px;min-height:30px;gap:5px;margin-right:-7px}
+.link .glyph,td .glyph,.outline .glyph {width:16px;height:16px}
+.link .plus {stroke-width:2.2;width:18px;height:18px}
+.wrap {width:min(94%,1440px);margin:auto}
+header {background:#10233e;color:white}
+.bar,.toolbar,.actions,.section,nav,.detail-head,.id,.modal-head,footer,.pair,.group-line {display:flex;align-items:center}
+.bar {height:56px;gap:10px}
+.bar strong {color:white;font-size:18px;letter-spacing:-.35px}
+.divider {height:21px;width:1px;background:#ffffff55;margin:0 7px}
+.product {font-size:16px;font-weight:500}
+.docs {margin-left:auto;text-decoration:none;color:#edf4ff;font-size:13px;font-weight:400}
+.bar button.icon {color:white}
+.bar button.icon:hover,.docs:hover {background:#ffffff1a}
+.toolbar,.section,.modal-head,.detail-head,.group-line {justify-content:space-between}
+.toolbar {border-bottom:1px solid var(--line);margin:10px 0 22px;gap:12px}
+nav {gap:30px}
+nav button {padding:19px 1px;position:relative;font-size:15px;gap:9px;color:var(--sub);font-weight:600}
+nav .glyph {width:20px;height:20px}
+nav button:hover {background:none;color:var(--blue)}
+nav [aria-pressed=true] {color:var(--blue)}
+nav [aria-pressed=true]::after {
+  content:"";height:3px;background:var(--blue);border-radius:2px;position:absolute;inset:auto 0 -1px;
+}
+.count,code {
+  color:var(--sub);font:600 12px/20px "Segoe UI",system-ui,sans-serif;letter-spacing:0;
+  background:color-mix(in srgb,var(--sub) 12%,transparent);padding:0 7px;border-radius:12px;
+}
+[aria-pressed=true] .count {background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.actions {gap:10px}
+.dropdown {position:relative}
+.menu {
+  position:absolute;z-index:2;right:0;top:calc(100% + 6px);padding:5px;border-radius:8px;
+  min-width:190px;background:var(--panel);box-shadow:0 5px 22px #091c3a21;border:1px solid var(--line)
+}
+.menu button {width:100%;justify-content:start;padding:9px 12px}
+.menu button svg,.outline .glyph {color:var(--blue)}
+.workspace {display:grid;grid-template-columns:clamp(298px,25.5vw,360px) minmax(0,1fr);gap:20px;padding-bottom:24px}
+.panel {background:var(--panel);border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+aside {display:flex;flex-direction:column;min-height:520px;align-self:start;position:sticky;top:12px;height:calc(100dvh - 174px);max-height:740px}
+aside .section {padding:15px 20px 13px}
+aside h2 {font-size:18px}
+label.search {
+  margin:0 19px 14px;display:flex;align-items:center;gap:9px;border:1px solid var(--edge);
+  border-radius:5px;padding:0 11px;color:var(--sub)
+}
+.search input {width:100%;border:0;outline:none;padding:8px 0;background:none;color:var(--text)}
+.search:focus-within,input:focus,select:focus,textarea:focus {border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);outline:none}
+.search input:focus {box-shadow:none}
+input::placeholder {color:var(--sub);opacity:.9}
+#list {overflow:auto;flex:1;padding:0 9px 12px}
+.item {
+  width:100%;justify-content:start;text-align:left;gap:12px;padding:15px 11px;white-space:normal;
+  position:relative;border-radius:6px;margin-bottom:3px;overflow-wrap:anywhere;
+}
+.item b {display:block;line-height:1.4}
+.item small {margin-top:4px;font-size:12.5px}
+.item .right {margin-left:auto;color:var(--sub);width:15px}
+.item[aria-current=true] {background:var(--select)}
+.item[aria-current=true] b,.item[aria-current=true] .right {color:var(--blue)}
+.item[aria-current=true]::before {content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--blue)}
+.tile,.badge,.chip {background:color-mix(in srgb,currentColor 10%,var(--panel));color:var(--blue);display:inline-flex;align-items:center}
+.tile {width:37px;height:37px;justify-content:center;border-radius:9px;flex-shrink:0}
+.tile svg {width:21px;height:21px}
+.tile.shield,.AuditAllowed {color:#7551bb}
+.tile.printer {color:#00867e}
+.tile.disc {color:#be610b}
+.aside-foot {border-top:1px solid var(--line);padding:14px 18px}
+.aside-foot button {width:100%;gap:7px}
+#detail {align-self:start;padding:0 25px 16px}
+.detail-head {gap:16px;padding:21px 0 18px;border-bottom:1px solid var(--line)}
+.identity {min-width:0}
+.id {color:var(--sub);gap:4px;overflow-wrap:anywhere;font:12.5px/1.5 Consolas,monospace;margin-top:3px}
+.id .icon {padding:4px;min-height:24px}
+.id .glyph {height:15px;width:15px}
+.detail-head .actions {gap:6px}
+.outline {font-size:13px;min-height:32px}
+.detail-head .outline {margin-right:5px}
+.icon:has(.trash):hover,.remove {color:#c03434}
+.assign {padding:16px 0 20px;border-bottom:1px solid var(--line)}
+.assignment,.chips,.assignment>div {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.assignment,.chips {margin-top:11px;color:var(--sub)}
+.assignment>span {width:87px}
+.assignment>div {flex:1;min-width:0}
+.chip {
+  gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:5px;min-height:28px;
+  background:var(--soft);font-size:13px;color:var(--text);white-space:normal;overflow-wrap:anywhere;
+}
+.chip .glyph {width:16px;height:16px;color:var(--blue)}
+.chip:hover {border-color:var(--blue)}
+.external-id {color:var(--sub)}
+.table-title {padding:16px 0 12px}
+.table-wrap {overflow:auto}
+table {border-collapse:collapse;font-size:13.5px;width:100%;text-align:left}
+th,td {padding:9px 12px;border-bottom:1px solid var(--line)}
+th {background:var(--soft);font-size:13px;color:var(--sub);white-space:nowrap}
+th:first-child {border-radius:6px 0 0 0}
+th:last-child {border-radius:0 6px 0 0}
+td:last-child {text-align:right;width:38px;padding-right:6px}
+tr:last-child td {border:none}
+tbody tr {cursor:pointer}
+tbody tr:hover {background:var(--hover)}
+.scope {white-space:nowrap}
+.break {overflow-wrap:anywhere}
+code {font:13px/1.45 Consolas,monospace;color:var(--text);padding:2px 6px;border-radius:4px;background:var(--soft);font-variant-numeric:tabular-nums}
+.badge {font-size:12.5px;line-height:1.4;font-weight:600;padding:4px 9px;gap:5px;border-radius:14px;white-space:nowrap}
+.badge .glyph {width:14px;height:14px;stroke-width:2}
+.Allow {color:#137644}
+.Deny {color:#bf303c}
+.AuditDenied {color:#a65500}
+.dark .Allow,.dark .tile.printer {color:#6bddb1}
+.dark .Deny,.dark .remove {color:#ff9090}
+.dark .AuditAllowed,.dark .tile.shield {color:#c6a9ff}
+.dark .AuditDenied,.dark .tile.disc {color:#ffba76}
+small {display:block;color:var(--sub);font-weight:400;font-size:13px}
+.empty,.empty-state {text-align:center;padding:35px 12px;color:var(--sub)}
+.empty-state {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:450px}
+.empty-state>svg {width:50px;height:50px;color:var(--blue)}
+dialog {
+  width:min(550px,96%);padding:0;border:none;border-radius:10px;box-shadow:0 12px 60px #03173036;
+  background:var(--panel);color:var(--text);max-height:92dvh;
+}
+dialog.wide {width:min(960px,96%)}
+dialog::backdrop {background:#0b1c3659}
+form {display:flex;flex-direction:column;max-height:92dvh}
+.modal-head,footer {padding:17px 23px}
+.modal-head {border-bottom:1px solid var(--line)}
+.modal-head h2 {font-size:19px}
+#fields {display:flex;flex-direction:column;gap:15px;overflow:auto;padding:21px 24px}
+#fields>* {flex-shrink:0}
+#fields input:not([type=checkbox]),select,textarea {
+  display:block;width:100%;margin-top:5px;border:1px solid var(--edge);border-radius:5px;
+  padding:8px 10px;background:var(--panel);font-weight:400
+}
+#fields label {font-weight:500;min-width:0}
+.mono {font:13px/1.6 Consolas,monospace}
+#lookup {border:1px solid var(--line);border-radius:7px;overflow:hidden}
+#lookup .section {padding:4px 13px;background:var(--soft);font-size:13px}
+#lookup button {font-size:13px}
+#lookup pre {
+  margin:0;padding:8px 13px 12px;background:var(--soft);white-space:pre-wrap;
+  overflow-wrap:anywhere;tab-size:2;user-select:text;max-height:30vh;overflow:auto
+}
+#lookup small {padding:10px 13px;border-top:1px solid var(--line)}
+#xml {height:60vh;resize:vertical;white-space:pre}
+.pair {gap:12px;align-items:end}
+.pair label {flex:1}
+.by-id label:first-child {flex:2}
+.by-id button {min-height:38px}
+fieldset {border:1px solid var(--line);border-radius:6px;padding:12px 15px}
+legend {font-weight:600}
+.bits {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#fields .bits label {display:flex;align-items:center;gap:6px;font-weight:400}
+input[type=checkbox] {width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.group-line {font-size:13px;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.group-line small {font:12px/1.5 Consolas,monospace}
+.group-line select {width:122px;flex-shrink:0;margin:0}
+footer {gap:9px;border-top:1px solid var(--line);justify-content:flex-end}
+footer button {min-width:80px}
+#extra {margin-right:auto}
+.danger.primary {background:#ba2c38}
+#error:not(:empty) {padding:6px 24px 12px;color:#cf4141}
+#notice {position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#142c49;color:white;border-radius:6px;padding:12px 22px;box-shadow:var(--shadow)}
+@media(max-width:1200px) {
+  .wrap {width:96%}
+  .workspace {gap:14px;grid-template-columns:280px minmax(0,1fr)}
+  #detail {padding:0 17px 11px}
+  th,td {padding:8px 7px}
+  table {font-size:13px}
+  .item {gap:8px}
+  .item b {font-size:13px}
+  .tile {width:32px;height:32px}
+  .actions {gap:6px}
+  .toolbar {margin-bottom:16px}
+}
+@media(max-width:965px) {
+  .toolbar {flex-wrap:wrap;justify-content:center;padding-bottom:12px;margin-top:0}
+  .workspace {grid-template-columns:236px minmax(0,1fr)}
+  .detail-head {align-items:start;flex-wrap:wrap;gap:8px}
+  .detail-head .actions {width:100%}
+  .detail-head .outline {margin-right:auto}
+  .item .right {display:none}
+  .item {padding:12px 8px}
+  .assignment {display:block}
+  .assignment>div {margin-top:4px}
+  .dropdown:first-child .menu {left:0;right:auto}
+}
+@media(max-width:760px) {
+  .workspace {display:block}
+  .wrap {width:94%}
+  aside {min-height:0;position:static;height:auto;margin-bottom:14px}
+  aside .section {padding:10px 16px}
+  #list {flex:auto;max-height:210px}
+  label.search {margin:0 14px 8px}
+  .item .right {display:block}
+  .aside-foot {padding:8px 14px}
+  .docs span,.docs .external {display:none}
+  .bar {height:50px;gap:6px}
+  .bar strong,.product {font-size:15px}
+  .bar>svg {width:25px}
+  .divider {margin:0 4px}
+  .docs {padding:6px}
+  nav {gap:20px;justify-content:space-between}
+  nav button {font-size:14px;gap:5px;padding:14px 0}
+  .toolbar {flex-direction:column}
+  .actions button {padding:6px 8px;font-size:13px;gap:5px}
+  #detail {scroll-margin-top:10px;padding:0 13px 10px}
+  h1 {font-size:19px}
+  .id {font-size:11.5px}
+  .bits {grid-template-columns:repeat(2,1fr)}
+  .pair {flex-wrap:wrap}
+  .pair label,.by-id label:first-child {flex:1 0 135px}
+  .group-line {flex-wrap:wrap}
+  .modal-head,#fields,footer {padding:14px}
+  footer button {min-width:0}
+}
+@media(max-width:440px) {
+  .toolbar button {font-size:12px;gap:4px}
+  .toolbar .actions button {padding:6px}
+  .toolbar .actions svg:not(.down) {display:none}
+  .toolbar nav {gap:12px}
+  .section .link {font-size:13px}
+  .item {padding:8px}
+  #list {max-height:152px}
+  .bar .docs {padding:3px}
+}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="top" x2="1" y2="1"><stop stop-color="#6ceaff"/><stop offset="1" stop-color="#0097ff"/></linearGradient>
+          <linearGradient id="bottom" x2=".7" y2="1"><stop stop-color="#008dff"/><stop offset="1" stop-color="#4344e3"/></linearGradient>
+        </defs>
+        <path fill="url(#bottom)" d="M16 1 30 6v10c0 10-8 16-14 19C9 32 2 26 2 16V6Z"/>
+        <path fill="url(#top)" d="M16 1 30 6v10c0 8-5 13-9 16 2-4 3-8-1-12L6 5Z"/>
+        <path fill="#0099f5" d="M2 6 16 1v15L4 24a21 21 0 0 1-2-8Z"/>
+        <path fill="#64d9ff" d="M2 6 16 1v15Z"/>
+        <path fill="#0956c9" d="m4 24 12-8v19Q8 31 4 24"/>
+      </svg>
+      <strong>Defender</strong><span class="divider"></span><span class="product">Device Control</span>
+      <a class="docs" href="https://learn.microsoft.com/defender-endpoint/device-control-policies" target="_blank" rel="noopener" aria-label="Microsoft documentation"><i data-icon="book"></i><span>Documentation</span><i data-icon="external"></i></a>
+      <button id="theme" class="icon" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-icon="moon"></i></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <nav aria-label="Policy files">
+        <button id="rules"><i data-icon="shield"></i>Policy rules <span class="count"></span></button>
+        <button id="groups"><i data-icon="devices"></i>Device groups <span class="count"></span></button>
+      </nav>
+      <div class="actions">
+        <div class="dropdown">
+          <button data-menu="samples" aria-expanded="false"><i data-icon="library"></i>Samples<i data-icon="down"></i></button>
+          <div class="menu" id="samples" hidden></div>
+        </div>
+        <button id="import"><i data-icon="upload"></i>Import XML</button>
+        <div class="dropdown">
+          <button data-menu="downloads" aria-expanded="false" class="primary"><i data-icon="download"></i>Download XML<i data-icon="down"></i></button>
+          <div class="menu" id="downloads" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="workspace">
+      <aside class="panel">
+        <div class="section">
+          <h2 id="listTitle"></h2>
+          <button id="add" class="link"></button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input id="filter" type="search" autocomplete="off"></label>
+        <div id="list"></div>
+        <div class="aside-foot">
+          <button id="blank"><i data-icon="new"></i>New policy</button>
+        </div>
+      </aside>
+      <section id="detail" class="panel" aria-label="Details"></section>
+    </div>
+  </main>
+  <input type="file" id="files" accept=".xml,text/xml,application/xml" multiple hidden>
+  <dialog aria-labelledby="modalTitle">
+    <form id="form">
+      <div class="modal-head"><h2 id="modalTitle"></h2><button class="icon" type="button" aria-label="Close" id="close"><i data-icon="x"></i></button></div>
+      <div id="fields"></div>
+      <div id="error" role="alert"></div>
+      <footer>
+        <div id="extra"></div>
+        <button type="button" id="cancel">Cancel</button>
+        <button class="primary" id="save">Save</button>
+      </footer>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+
+<script>
+const types = {
+  rules: { root: 'PolicyRules', item: 'PolicyRule', label: 'rule' },
+  groups: { root: 'PolicyGroups', item: 'Group', label: 'group' }
+};
+const matchTypes = ['MatchAny', 'MatchAll', 'MatchExcludeAny', 'MatchExcludeAll'];
+const primaryIds = ['RemovableMediaDevices', 'WpdDevices', 'CdRomDevices', 'PrinterDevices'];
+const descriptors = ['PrimaryId', 'InstancePathId', 'DeviceId', 'HardwareId', 'FriendlyNameId', 'BusId',
+  'SerialNumberId', 'VID_PID', 'VID', 'PID', 'PrinterConnectionId', 'DeviceEncryptionStateId'];
+const permissions = ['Disk read', 'Disk write', 'Disk execute', 'File read', 'File write', 'File execute', 'Print'];
+const options = {
+  Allow: {0: 'Default', 4: 'Disable auditing'},
+  Deny: {0: 'Default', 4: 'Disable auditing'},
+  AuditAllowed: {0: 'None', 1: 'None', 2: 'Send event'},
+  AuditDenied: {0: 'None', 1: 'Notify user', 2: 'Send event', 3: 'Notify and send event'}
+};
+
+const children = (node, tag) => Array.from(node?.children || []).filter(el => !tag || el.tagName === tag);
+const child = (node, tag) => children(node, tag)[0];
+const value = (node, tag) => child(node, tag)?.textContent.trim() || '';
+const idOf = node => node.getAttribute('Id') || '';
+const key = id => id.trim().replace(/^\{|\}$/g, '').toLowerCase();
+const same = (a, b) => key(a) === key(b);
+const newId = () => '{' + crypto.randomUUID() + '}';
+const guid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+function formatId(raw) {
+  const id = raw.trim();
+  if (guid.test(id)) return '{' + id + '}';
+  if (id.startsWith('{') && id.endsWith('}') && guid.test(id.slice(1, -1))) return id;
+  throw Error('Enter a GUID with 8-4-4-4-12 hexadecimal digits.');
+}
+
+function xmlNode(parent, tag, content) {
+  const el = parent.ownerDocument.createElement(tag);
+  if (content !== undefined) el.textContent = content;
+  return el;
+}
+
+function setValue(parent, tag, content, before = null) {
+  let el = child(parent, tag);
+  if (!el) el = parent.insertBefore(xmlNode(parent, tag), before);
+  if (el.textContent.trim() !== content) el.textContent = content;
+}
+
+function parseFile(source) {
+  if (/<!DOCTYPE/i.test(source)) throw Error('XML document types are not supported.');
+  const doc = new DOMParser().parseFromString(source.trim(), 'application/xml');
+  let root = doc.documentElement;
+  if (doc.querySelector('parsererror')) throw Error('Invalid XML. Check the tags and escape & as &amp;.');
+  const kind = Object.keys(types).find(k => [types[k].root, types[k].item].includes(root.tagName));
+  if (!kind || root.namespaceURI) throw Error('Expected PolicyRules, PolicyGroups, PolicyRule or Group XML.');
+  const {item, root: wrapper} = types[kind];
+  if (root.tagName === item) {
+    const outer = xmlNode(root, wrapper);
+    doc.replaceChild(outer, root);
+    outer.append(root);
+    root = outer;
+  }
+  if (children(root).some(el => el.tagName !== item) ||
+      [...root.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {
+    throw Error('Expected only ' + item + ' elements inside ' + wrapper + '.');
+  }
+  // Defender expects comments inside the root.
+  for (const n of [...doc.childNodes].reverse()) {
+    if (n.nodeType === Node.COMMENT_NODE) root.prepend(n);
+  }
+  return {kind, root};
+}
+
+async function readFile(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const encoding = bytes[0] === 255 || bytes[1] === 0 ? 'utf-16le' :
+    bytes[0] === 254 || bytes[0] === 0 ? 'utf-16be' : 'utf-8';
+  return parseFile(new TextDecoder(encoding, {fatal: true}).decode(bytes));
+}
+
+function exportXml(root) {
+  // Format a copy, keeping comments, attributes, and unedited extensions intact.
+  function indent(el, pad) {
+    const nodes = [...el.childNodes];
+    if (!nodes.some(n => [1, 8].includes(n.nodeType)) ||
+        nodes.some(n => n.nodeType === 4 || (n.nodeType === 3 && n.data.trim()))) return;
+    for (const n of nodes) {
+      if (n.nodeType === 3) n.remove();
+      else {
+        el.insertBefore(el.ownerDocument.createTextNode('\n' + pad + '  '), n);
+        if (n.nodeType === 1) indent(n, pad + '  ');
+      }
+    }
+    el.append('\n' + pad);
+  }
+  const copy = root.cloneNode(true);
+  indent(copy, '');
+  return new XMLSerializer().serializeToString(copy) + '\n';
+}
+
+const items = kind => children(policy[kind], types[kind].item);
+const findGroup = id => items('groups').find(g => same(id, idOf(g)));
+const refs = (rule, list) => children(child(rule, list), 'GroupId').map(el => el.textContent.trim());
+const references = id => [...policy.rules.getElementsByTagName('GroupId')].filter(el => same(el.textContent, id));
+
+function checkUnique(id, current) {
+  for (const root of Object.values(policy)) {
+    for (const el of root.querySelectorAll('Group, PolicyRule, Entry')) {
+      if (el !== current && same(id, idOf(el))) throw Error('This ID is already in use.');
+    }
+  }
+}
+
+function checkDownload(kind) {
+  const label = types[kind].label;
+  if (!items(kind).length) throw Error('Add a ' + label + ' before downloading.');
+  for (const item of items(kind)) {
+    const name = value(item, 'Name');
+    if (!name) throw Error('A ' + label + ' needs a name.');
+    try {
+      checkUnique(formatId(idOf(item)), item);
+      if (kind === 'groups') {
+        if (item.getAttribute('Type') && item.getAttribute('Type') !== 'Device') continue;
+        if (!matchTypes.includes(value(item, 'MatchType'))) throw Error('Select a match type.');
+        const desc = children(child(item, 'DescriptorIdList'));
+        if (!desc.length || desc.some(d => !d.textContent.trim() && !d.children.length)) throw Error('Add a device descriptor with a value.');
+      } else {
+        const included = refs(item, 'IncludedIdList');
+        if (!included.length) throw Error('Include at least one device group.');
+        const ids = [...included, ...refs(item, 'ExcludedIdList')].map(formatId).map(key);
+        if (new Set(ids).size !== ids.length) throw Error('Remove duplicate group assignments.');
+        const entries = children(item, 'Entry');
+        if (!entries.length) throw Error('Add an access entry.');
+        for (const entry of entries) {
+          checkUnique(formatId(idOf(entry)), entry);
+          if (!Object.hasOwn(options, value(entry, 'Type')) || !/^\d+$/.test(value(entry, 'AccessMask')) ||
+              Number(value(entry, 'AccessMask')) < 1 || Number(value(entry, 'AccessMask')) > 127 ||
+              (child(entry, 'Options') && !/^\d+$/.test(value(entry, 'Options')))) {
+            throw Error('Check the entry type, access mask and options.');
+          }
+        }
+      }
+    } catch (e) { throw Error(name + ' — ' + e.message); }
+  }
+  parseFile(exportXml(policy[kind]));
+}
+</script>
+
+<script>
+// Sample IDs belong to this session. Imports keep their existing IDs.
+function sampleGroup(name, descriptors) {
+  const id = newId();
+  return {id, xml: `<Group Id="${id}" Type="Device"><Name>${name}</Name><MatchType>MatchAny</MatchType><DescriptorIdList>${descriptors}</DescriptorIdList></Group>`};
+}
+
+function sampleEntry(type, mask, options = 0) {
+  return `<Entry Id="${newId()}"><Type>${type}</Type><Options>${options}</Options><AccessMask>${mask}</AccessMask></Entry>`;
+}
+
+function sampleRule(name, included, entries, excluded) {
+  return `<PolicyRule Id="${newId()}">
+    <Name>${name}</Name>
+    <IncludedIdList><GroupId>${included.id}</GroupId></IncludedIdList>
+    <ExcludedIdList>${excluded ? '<GroupId>' + excluded.id + '</GroupId>' : ''}</ExcludedIdList>
+    ${entries.join('')}
+  </PolicyRule>`;
+}
+
+const media = sampleGroup('Removable storage', '<PrimaryId>RemovableMediaDevices</PrimaryId>');
+const approved = sampleGroup('Approved USB drives', '<SerialNumberId>EXAMPLE0001</SerialNumberId>');
+const printers = sampleGroup('All printers', '<PrimaryId>PrinterDevices</PrimaryId>');
+const optical = sampleGroup('Optical drives', '<PrimaryId>CdRomDevices</PrimaryId>');
+const printRule = sampleRule('Allow and audit printing', printers, [
+  sampleEntry('Allow', 64), sampleEntry('AuditAllowed', 64, 2)
+]);
+function readOnlyRule(excluded) {
+  return sampleRule('Read-only removable storage', media, [
+    sampleEntry('Allow', 9),
+    sampleEntry('Deny', 54),
+    sampleEntry('AuditAllowed', 8, 2),
+    sampleEntry('AuditDenied', 54, 3)
+  ], excluded);
+}
+
+const samples = [
+  {
+    name: 'Device access',
+    groups: [media.xml, approved.xml, printers.xml, optical.xml],
+    rules: [
+      readOnlyRule(approved),
+      sampleRule('Allow approved USB drives', approved, [sampleEntry('Allow', 63)]),
+      printRule,
+      sampleRule('Allow optical drives', optical, [sampleEntry('Allow', 63)])
+    ]
+  },
+  {name: 'Read-only removable storage', groups: [media.xml], rules: [readOnlyRule()]},
+  {name: 'Allow and audit printing', groups: [printers.xml], rules: [printRule]}
+];
+</script>
+
+<script>
+const paths = {
+  shield: 'M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5z M8 12l3 3 5-6',
+  devices: 'M12 17H4q-2 0-2-2V6q0-2 2-2h14q2 0 2 2v1 M7 21h5 M10 17v4 M16 9h5q1 0 1 1v10q0 1-1 1h-5q-1 0-1-1V10q0-1 1-1 M18 18.5h1',
+  book: 'M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15',
+  external: 'M13 4h7v7 M20 4 10 14 M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  library: 'M3 4v16h4V4z M10 4v16h4V4z M16 5l4 15 3-1-4-15z',
+  down: 'm6 9 6 6 6-6', right: 'm9 6 6 6-6 6',
+  upload: 'M12 16V3m-6 6 6-6 6 6M3 15v4q0 2 2 2h14q2 0 2-2v-4',
+  download: 'M12 3v13m-6-6 6 6 6-6M3 16v3q0 2 2 2h14q2 0 2-2v-3',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  plus: 'M12 4v16M4 12h16', x: 'M5 5l14 14M19 5 5 19',
+  new: 'M14 2H5v20h14V7l-5-5v6h5 M9 14h6m-3-3v6',
+  code: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  edit: 'm4 15-1 6 6-1L21 8q1-1 0-2l-3-3q-1-1-2 0Z M13 6l5 5',
+  copy: 'M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2ZM3 16V5q0-2 2-2h10',
+  more: 'M5 12a.6.6 0 1 0 .1 0m7 0a.6.6 0 1 0 .1 0m7 0a.6.6 0 1 0 .1 0',
+  usb: 'M9 8V2h6v6M7 8h10v9a5 5 0 0 1-10 0zM12 15v3',
+  printer: 'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z M17 11.5h1',
+  disc: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm-9 0a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6',
+  trash: 'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
+  check: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12l3 3 7-7',
+  deny: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM5 5l14 14',
+  audit: 'M1 12q11-16 22 0-11 16-22 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21q0-7 8-7t8 7',
+  folder: 'M2 5h8l2 3h10v12H2z'
+};
+
+function icon(name) {
+  return `<svg class="glyph ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(i => i.outerHTML = icon(i.dataset.icon));
+</script>
+
+<script>
+function modal(title, content, submit, save = 'Save', wide = false) {
+  const dialog = $('dialog');
+  $('#modalTitle').textContent = title;
+  $('#fields').innerHTML = content;
+  $('#extra').replaceChildren();
+  $('#error').textContent = '';
+  $('#save').textContent = save;
+  $('#save').classList.toggle('danger', save === 'Delete');
+  dialog.classList.toggle('wide', wide);
+  $('#close').onclick = $('#cancel').onclick = () => dialog.close();
+  $('#form').onsubmit = event => {
+    event.preventDefault();
+    try {
+      submit();
+      dialog.close();
+    } catch (e) { $('#error').textContent = e.message; }
+  };
+  if (!dialog.open) dialog.showModal();
+  $('#fields input, #fields select, #fields textarea')?.focus();
+}
+
+const input = (id, label, content = '', attrs = '') =>
+  `<label>${label}<input id="${id}" value="${escapeHtml(content)}" ${attrs}></label>`;
+const choices = (values, chosen, labels = {}) => values.map(v =>
+  `<option value="${escapeHtml(v)}" ${v === chosen ? 'selected' : ''}>${escapeHtml(Object.hasOwn(labels, v) ? labels[v] : v)}</option>`).join('');
+const select = (id, label, values, chosen, labels) =>
+  `<label>${label}<select id="${id}">${choices(values, chosen, labels)}</select></label>`;
+const field = id => $('#' + id).value.trim();
+const idInput = (el, label) => input('uid', label + ' ID', el ? idOf(el) : newId(), 'required class="mono"');
+
+function editItem(el) {
+  const rule = isRule();
+  const label = types[view].label;
+  const device = !rule && (!el || (el.getAttribute('Type') || 'Device') === 'Device');
+  modal((el ? 'Edit ' : 'New ') + label,
+    input('name', 'Name', value(el, 'Name'), 'required') + idInput(el, rule ? 'Rule' : 'Group') +
+    (device ? select('match', 'Match type', matchTypes, value(el,'MatchType')) : '') +
+    (device && !el ? descriptorFields() : '') +
+    (rule && !el ? assignmentFields() : '') +
+    (!rule && el && references(idOf(el)).length ? '<small>Changing the ID also updates the loaded rules.</small>' : ''),
+    () => {
+      const id = formatId(field('uid'));
+      checkUnique(id, el);
+      if (!field('name')) throw Error('Enter a name.');
+      const item = el || xmlNode(policy[view], types[view].item);
+      if (rule && !el) saveAssignments(item);
+      if (device && !el) {
+        item.setAttribute('Type', 'Device');
+        const list = xmlNode(item, 'DescriptorIdList');
+        list.append(createDescriptor(list));
+        item.append(list);
+      }
+      if (!rule && el && id !== idOf(el)) {
+        const linked = references(idOf(el));
+        for (const ref of linked) ref.textContent = id;
+        if (linked.length) dirty.add('rules');
+      }
+      item.setAttribute('Id', id);
+      setValue(item, 'Name', field('name'), item.firstElementChild);
+      if (device) setValue(item, 'MatchType', field('match'), child(item, 'DescriptorIdList'));
+      if (!el) policy[view].append(item);
+      selected[view] = item;
+      $('#filter').value = '';
+      change();
+    }, el ? 'Save' : 'Create');
+  if (device && !el) bindDescriptor();
+  if (rule && !el) bindAssignments();
+}
+
+function removeItem() {
+  const item = current();
+  if (!isRule() && references(idOf(item)).length) {
+    return modal('Group in use', 'Remove this group from its rules before deleting it.', () => switchTo('rules'), 'View rules');
+  }
+  modal('Delete ' + types[view].label, 'Delete “' + escapeHtml(labelOf(item)) + '”?', () => {
+    item.remove();
+    change();
+  }, 'Delete');
+}
+
+function assignmentFields(rule) {
+  const groups = items('groups').filter(g => (g.getAttribute('Type') || 'Device') === 'Device');
+  const ids = new Map(groups.map(g => [key(idOf(g)), idOf(g)]));
+  for (const list of listNames) for (const id of refs(rule,list)) ids.set(key(id), id);
+  return `<div class="group-picker"><div class="group-line"><b>Device group</b><span>Assignment</span></div>
+    ${[...ids.values()].map(id => groupLine(id, listNames.find(k => refs(rule,k).some(ref => same(ref,id))) || '')).join('')}</div>
+    <div class="pair by-id">${input('manual','Group ID', '', 'placeholder="Paste a GUID"')}
+    ${select('mode','Assign as',listNames,listNames[0],{IncludedIdList:'Include',ExcludedIdList:'Exclude'})}
+    <button type="button" class="outline" id="attach">Add</button></div>
+    <small>Devices must match all included groups. Any excluded group removes a device from scope.</small>`;
+}
+
+function groupLine(id, assignment) {
+  const group = findGroup(id);
+  return `<label class="group-line"><span>${group ? escapeHtml(labelOf(group)) : 'External group'}
+    <small>${escapeHtml(id)}</small></span><select data-id="${escapeHtml(id)}">${choices(['', ...listNames], assignment,
+      {'':'Unassigned',IncludedIdList:'Include',ExcludedIdList:'Exclude'})}</select></label>`;
+}
+
+function addId() {
+  const id = formatId(field('manual'));
+  const line = [...document.querySelectorAll('select[data-id]')].find(el => same(el.dataset.id,id));
+  if (line) line.value = field('mode');
+  else $('.group-picker').insertAdjacentHTML('beforeend',groupLine(id,field('mode')));
+  $('#manual').value = '';
+  $('#error').textContent = '';
+}
+function bindAssignments() {
+  $('#attach').onclick = () => {
+    try { addId(); } catch (e) { $('#error').textContent = e.message; }
+  };
+}
+function saveAssignments(rule) {
+  if (field('manual')) addId();
+  const lines = [...document.querySelectorAll('select[data-id]')];
+  const assignments = listNames.map(list => lines.filter(line => line.value === list).map(line => formatId(line.dataset.id)));
+  if (!assignments[0].length) throw Error('Include at least one group by name or ID.');
+  listNames.forEach((list, i) => {
+    const target = child(rule, list) || rule.insertBefore(xmlNode(rule, list),
+      (!i && child(rule, listNames[1])) || child(rule, 'Entry') || null);
+    const pending = new Map(assignments[i].map(id => [key(id),id]));
+    for (const ref of children(target, 'GroupId')) {
+      if (!pending.delete(key(ref.textContent))) ref.remove();
+    }
+    for (const id of pending.values()) target.append(xmlNode(target,'GroupId',id));
+  });
+}
+function editAssignments(rule) {
+  modal('Group assignments',assignmentFields(rule), () => {
+    saveAssignments(rule);
+    change();
+  });
+  bindAssignments();
+}
+
+function deleteRow(row, label) {
+  if (!row) return;
+  $('#extra').innerHTML = button('remove','trash','Delete','remove');
+  $('#extra button').onclick = () => modal('Delete ' + label, 'Remove this ' + label + '?', () => {
+    row.remove();
+    change();
+  }, 'Delete');
+}
+
+// Read-only lookups for the Windows device descriptor selected in the form.
+const storageDevices = `Get-PnpDevice -PresentOnly |
+  Where-Object { $_.Class -in 'DiskDrive','CDROM','WPD' }`;
+
+function deviceProperty(tag, expression) {
+  return `${storageDevices} |
+  ForEach-Object {
+    [pscustomobject]@{
+      Name = $_.FriendlyName
+      ${tag} = ${expression}
+    }
+  } | Format-List`;
+}
+
+function usbProperty(tag, expression) {
+  return String.raw`Get-PnpDevice -PresentOnly | ForEach-Object {
+  if ($_.InstanceId -match '^USB\\VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') {
+    [pscustomobject]@{
+      Name = $_.FriendlyName
+      ${tag} = ${expression}
+      Path = $_.InstanceId
+    }
+  }
+} | Format-List`;
+}
+
+const descriptorHelp = {
+  PrimaryId: {
+    code: `Get-PnpDevice -PresentOnly |
+  Where-Object {
+    $_.Class -in 'DiskDrive','CDROM','WPD','Printer','PrintQueue'
+  } | Format-List Class, FriendlyName, InstanceId`,
+    hint: 'Choose the device family. DiskDrive also includes internal disks. WPD means a portable device.'
+  },
+  InstancePathId: {
+    code: `${storageDevices} |
+  Format-List FriendlyName, InstanceId`,
+    hint: 'Paste the full InstanceId. For a variable USB slot, replace the final &0 with *.'
+  },
+  DeviceId: {
+    code: deviceProperty('DeviceId', String.raw`$_.InstanceId -replace '\\[^\\]+$', ''`),
+    hint: 'Use the device path without the final instance segment. This can match multiple devices.'
+  },
+  HardwareId: {
+    code: `${storageDevices} |
+  Get-PnpDeviceProperty -KeyName DEVPKEY_Device_HardwareIds |
+  ForEach-Object {
+    $_.InstanceId
+    $_.Data
+  }`,
+    hint: 'The instance path is followed by its hardware IDs. Choose one ID, usually the first and most specific.'
+  },
+  FriendlyNameId: {
+    code: `Get-PnpDevice -PresentOnly |
+  Where-Object {
+    $_.Class -in 'DiskDrive','CDROM','WPD','Printer','PrintQueue'
+  } | Format-List FriendlyName, InstanceId`,
+    hint: 'Copy the FriendlyName shown for the device. Names can be shared by multiple devices.'
+  },
+  BusId: {
+    code: deviceProperty('BusId', String.raw`($_.InstanceId -split '\\')[0]`),
+    hint: 'Use the first part of the instance path, such as USB or SCSI.'
+  },
+  SerialNumberId: {
+    code: deviceProperty('SerialNumberId', String.raw`$_.InstanceId -replace '^.*\\', '' -replace '&\d+$', ''`),
+    hint: 'Verify the value against the device serial. Windows can generate an instance suffix when a serial is missing.'
+  },
+  VID_PID: {
+    code: usbProperty('VID_PID', `'{0}_{1}' -f $Matches[1], $Matches[2]`),
+    hint: 'Copy the USB parent’s VID_PID, such as 1234_ABCD. Compare the list before and after connecting the device.'
+  },
+  VID: {
+    code: usbProperty('VID', '$Matches[1]'),
+    hint: 'Copy the four-digit vendor ID from the USB parent. Keep leading zeros.'
+  },
+  PID: {
+    code: usbProperty('PID', '$Matches[2]'),
+    hint: 'Copy the four-digit product ID from the USB parent. Keep leading zeros.'
+  },
+  PrinterConnectionId: {
+    code: `Get-Printer | Format-List Name, Type, PortName, DriverName`,
+    hint: 'Check the port and queue. Use USB for a USB port or File for PORTPROMPT: and FILE:. Confirm shared and cloud connections with the print administrator.'
+  },
+  DeviceEncryptionStateId: {
+    code: `Get-BitLockerVolume |
+  Format-List MountPoint, VolumeStatus, ProtectionStatus`,
+    hint: 'Run as administrator. Choose BitlockerEncrypted for a fully encrypted volume or Plain for a fully decrypted one.'
+  }
+};
+
+function showDescriptorHelp(tag) {
+  const {code, hint} = descriptorHelp[tag];
+  const panel = $('#lookup');
+  panel.innerHTML = `<div class="section"><b>PowerShell</b>
+    <button type="button" class="link" aria-label="Copy PowerShell command">${icon('copy')}<span aria-live="polite">Copy</span></button>
+    </div><pre class="mono" tabindex="0"></pre><small></small>`;
+  const block = panel.querySelector('pre');
+  block.textContent = code;
+  panel.querySelector('small').textContent = hint;
+  const label = panel.querySelector('span');
+  panel.querySelector('button').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      label.textContent = 'Copied';
+    } catch {
+      block.focus();
+      window.getSelection().selectAllChildren(block);
+      label.textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';
+    }
+  };
+}
+
+function descriptorFields(d) {
+  const names = d && !descriptors.includes(d.tagName) ? [d.tagName, ...descriptors] : descriptors;
+  return select('property','Property',names,d?.tagName) + '<div id="descriptor"></div><div id="lookup"></div>';
+}
+function bindDescriptor(d) {
+  const update = () => {
+    const tag = field('property');
+    const original = d?.tagName === tag ? d.textContent : '';
+    const values = {PrimaryId: primaryIds, DeviceEncryptionStateId: ['BitlockerEncrypted','Plain']}[tag];
+    $('#descriptor').innerHTML = Array.isArray(values) ?
+      select('val', 'Value', [...new Set([...values, ...(original ? [original] : [])])], original) :
+      input('val', 'Value', original, 'required' + (tag === 'VID_PID' ? ' placeholder="1234_ABCD"' : ''));
+    showDescriptorHelp(tag);
+  };
+  $('#property').onchange = update;
+  update();
+}
+function createDescriptor(list) {
+  if (!field('val')) throw Error('Enter a descriptor value.');
+  return xmlNode(list, field('property'), field('val'));
+}
+function editDescriptor(d) {
+  if (d?.children.length || (d && !descriptors.includes(d.tagName))) return editXml();
+  const group = current();
+  modal(d ? 'Edit descriptor' : 'Add descriptor', descriptorFields(d), () => {
+    const list = child(group,'DescriptorIdList') || xmlNode(group,'DescriptorIdList');
+    const next = createDescriptor(list);
+    if (!list.parentNode) group.append(list);
+    if (d) {
+      for (const attr of d.attributes) next.setAttribute(attr.name, attr.value);
+      d.replaceWith(next);
+    } else list.append(next);
+    change();
+  });
+  bindDescriptor(d);
+  deleteRow(d, 'descriptor');
+}
+
+function editEntry(entry) {
+  const rule = current();
+  const original = value(entry,'Type');
+  const printer = refs(rule, listNames[0]).some(id => descriptorList(findGroup(id)).some(d => d.textContent.trim() === 'PrinterDevices'));
+  const mask = entry ? Number(value(entry,'AccessMask')) : printer ? 64 : 0;
+  const selectedMask = () => [...document.querySelectorAll('.bits input:checked')].reduce((n, box) => n | Number(box.value), 0);
+  modal(entry ? 'Edit entry' : 'Add entry',
+    `<div class="pair">${select('action','Action',Object.keys(options), original, actionNames)}
+    <label>Options<select id="options"></select></label></div>
+    <fieldset><legend>Access mask <span class="count" id="mask">${mask}</span></legend>
+      <div class="bits">${permissions.map((name,i) => `<label><input type="checkbox" value="${1 << i}" ${mask & (1 << i) ? 'checked' : ''}>${name}</label>`).join('')}</div>
+    </fieldset>` +
+    input('sid','User or group SID / Entra object ID',value(entry,'Sid'),'placeholder="Everyone"') +
+    input('computer','Computer SID / Entra group ID',value(entry,'ComputerSid'),'placeholder="All computers"') +
+    idInput(entry,'Entry') + (child(entry, 'Parameters') ? '<small>Additional conditions are preserved. Edit them in View XML.</small>' : ''),
+    () => {
+      const id = formatId(field('uid'));
+      checkUnique(id, entry);
+      if (!selectedMask()) throw Error('Select at least one permission.');
+      for (const id of ['sid','computer']) {
+        const v = field(id);
+        if (v && !/^S-\d+-\d+(-\d+)+$/i.test(v) && !guid.test(key(v)) && v !== value(entry,id === 'sid' ? 'Sid' : 'ComputerSid')) {
+          throw Error('Use a Windows SID or a Microsoft Entra object ID.');
+        }
+      }
+      const el = entry || xmlNode(rule,'Entry');
+      el.setAttribute('Id', id);
+      setValue(el,'Type',field('action'),el.firstElementChild);
+      setValue(el,'Options',field('options'),child(el,'AccessMask'));
+      setValue(el,'AccessMask',String(selectedMask()));
+      for (const [tag, name] of [['Sid','sid'], ['ComputerSid','computer']]) {
+        if (field(name)) setValue(el,tag,field(name),child(el,'Parameters'));
+        else child(el,tag)?.remove();
+      }
+      if (!entry) rule.append(el);
+      change();
+    });
+  const updateOptions = () => {
+    const action = field('action');
+    const chosen = action === original ? value(entry,'Options') || '0' : action.startsWith('Audit') ? '2' : '0';
+    const labels = {...options[action]};
+    if (!Object.hasOwn(labels,chosen)) labels[chosen] = 'Imported';
+    for (const k of Object.keys(labels)) labels[k] += ' (' + k + ')';
+    $('#options').innerHTML = choices(Object.keys(labels),chosen,labels);
+  };
+  $('#action').onchange = updateOptions;
+  updateOptions();
+  $('.bits').onchange = () => $('#mask').textContent = selectedMask();
+  deleteRow(entry,'entry');
+}
+
+function editXml() {
+  const original = exportXml(policy[view]);
+  modal(fileName(view), '<textarea id="xml" class="mono" aria-label="XML" spellcheck="false"></textarea>', () => {
+    if ($('#xml').value === original) return;
+    const {kind, root} = parseFile(field('xml'));
+    if (kind !== view) throw Error('Expected ' + types[view].root + ' XML.');
+    const previous = current();
+    policy[view] = root;
+    selected[view] = previous && items(view).find(el => same(idOf(el),idOf(previous)));
+    change();
+  }, 'Apply XML', true);
+  $('#xml').value = original;
+  $('#extra').innerHTML = button('copyXml','copy','Copy XML');
+  $('#extra button').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('#xml').value);
+      $('#extra button').textContent = 'Copied';
+    } catch { $('#xml').select(); }
+  };
+}
+</script>
+
+<script>
+const $ = selector => document.querySelector(selector);
+const escapeHtml = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const labelOf = el => value(el, 'Name') || idOf(el) || 'Unnamed';
+const plural = (n, term) => n + ' ' + term + (n === 1 ? '' : 's');
+const entryCount = n => n + (n === 1 ? ' entry' : ' entries');
+const button = (action, glyph, label, style = 'link') =>
+  `<button type="button" class="${style}" data-action="${action}" title="${label}" aria-label="${label}">${icon(glyph)}${style === 'icon' ? '' : label}</button>`;
+
+let policy = {};
+let view = 'rules';
+let selected = {};
+let pristineSample = true;
+let dirty = new Set();
+const current = () => selected[view];
+const isRule = () => view === 'rules';
+const fileName = kind => types[kind].root + '.xml';
+const listNames = ['IncludedIdList', 'ExcludedIdList'];
+const entries = rule => children(rule, 'Entry');
+const descriptorList = group => children(child(group, 'DescriptorIdList'));
+
+function reset(sample) {
+  for (const [kind, {root}] of Object.entries(types)) {
+    policy[kind] = parseFile(`<${root}>${sample ? sample[kind].join('') : ''}</${root}>`).root;
+  }
+  selected = {};
+  pristineSample = !!sample;
+  dirty.clear();
+  switchTo('rules');
+}
+
+function switchTo(kind, item) {
+  view = kind;
+  if (item) selected[view] = item;
+  $('#filter').value = '';
+  render();
+}
+
+function deviceIcon(node) {
+  const subject = node.tagName === 'PolicyRule' ? findGroup(refs(node, listNames[0])[0] || '') || node : node;
+  const text = labelOf(subject) + ' ' + value(child(subject, 'DescriptorIdList'), 'PrimaryId');
+  if (/print/i.test(text)) return 'printer';
+  if (/cd.?rom|dvd/i.test(text)) return 'disc';
+  if (/approved/i.test(text)) return 'shield';
+  if (/usb|removable/i.test(text)) return 'usb';
+  return subject.tagName === 'Group' ? 'devices' : 'shield';
+}
+
+function renderList() {
+  const query = $('#filter').value.toLowerCase().trim();
+  $('#list').innerHTML = items(view).map((el, i) => {
+    if (!(labelOf(el) + ' ' + idOf(el)).toLowerCase().includes(query)) return '';
+    const info = isRule() ? entryCount(entries(el).length) + ' · ' + plural(listNames.flatMap(k => refs(el,k)).length, 'group') :
+      (el.getAttribute('Type') || 'Device') === 'Device' ? plural(descriptorList(el).length, 'descriptor') : escapeHtml(el.getAttribute('Type'));
+    const glyph = deviceIcon(el);
+    return `<button class="item" data-index="${i}" aria-current="${current() === el}">
+      <span class="tile ${glyph}">${icon(glyph)}</span>
+      <span><b>${escapeHtml(labelOf(el))}</b><small>${info}</small></span>${icon('right')}</button>`;
+  }).join('') || `<p class="empty">${query ? 'No matches' : 'No ' + types[view].label + 's'}</p>`;
+}
+
+function render() {
+  for (const kind of Object.keys(types)) {
+    $('#' + kind).setAttribute('aria-pressed', kind === view);
+    $('#' + kind + ' .count').textContent = items(kind).length;
+  }
+  const label = types[view].label;
+  $('#listTitle').textContent = isRule() ? 'Rules' : 'Groups';
+  $('#filter').placeholder = 'Search ' + label + 's';
+  $('#filter').setAttribute('aria-label', $('#filter').placeholder);
+  $('#add').innerHTML = icon('plus') + 'New ' + label;
+  if (!items(view).includes(current())) selected[view] = items(view)[0];
+  renderList();
+  const el = current();
+  const xml = button('xml', 'code', 'View XML', 'outline');
+  if (!el) {
+    $('#detail').innerHTML = `<div class="empty-state">${icon(isRule() ? 'shield' : 'devices')}
+      <h2>No ${label}s</h2>${button('create', 'plus', 'New ' + label, 'primary')}${xml}</div>`;
+    return;
+  }
+  $('#detail').innerHTML = `<div class="detail-head">
+      <div class="identity"><h1>${escapeHtml(labelOf(el))}</h1>
+      <div class="id"><span>${escapeHtml(idOf(el))}</span>${button('copy','copy','Copy ID','icon')}</div></div>
+      <div class="actions">${xml}${button('edit','edit','Edit ' + label,'icon')}${button('delete','trash','Delete ' + label,'icon')}</div>
+    </div>${isRule() ? ruleBody(el) : groupBody(el)}`;
+}
+
+function groupChip(id) {
+  const g = findGroup(id);
+  if (!g) return `<span class="chip external-id" title="Group not loaded">${escapeHtml(id)} · External</span>`;
+  return `<button class="chip" data-group="${items('groups').indexOf(g)}" title="${escapeHtml(id)}">${icon('devices')}${escapeHtml(labelOf(g))}</button>`;
+}
+
+const actionNames = {Allow: 'Allow', Deny: 'Deny', AuditAllowed: 'Audit allowed', AuditDenied: 'Audit denied'};
+const actionIcons = {Allow: 'check', Deny: 'deny', AuditAllowed: 'audit', AuditDenied: 'audit'};
+function accessLabel(mask) {
+  const all = permissions.filter((p, i) => mask & (1 << i)).join(', ');
+  const short = {63: 'Full access', 9: 'Read (disk and file)', 6: 'Write, execute', 54: 'Write, execute (disk and file)', 7: 'Read, write, execute'};
+  return `<span title="${all}">${short[mask] || all || '—'}</span>`;
+}
+
+function entryRow(entry, i) {
+  const type = value(entry, 'Type');
+  const code = value(entry, 'Options') || '0';
+  const mask = value(entry, 'AccessMask');
+  const sid = value(entry, 'Sid');
+  const computer = value(entry, 'ComputerSid');
+  const conditions = [sid === 'S-1-5-18' ? 'System' : sid, computer && 'Computer ' + computer,
+    child(entry, 'Parameters') && 'Parameters'].filter(Boolean).join(' · ');
+  const scope = conditions.length > 23 ? conditions.slice(0, 9) + '…' + conditions.slice(-8) : conditions || 'Everyone';
+  const known = Object.hasOwn(actionNames, type);
+  return `<tr data-row="${i}"><td><span class="badge ${known ? type : ''}">${known ? icon(actionIcons[type]) : ''}${escapeHtml(known ? actionNames[type] : type)}</span></td>
+    <td>${accessLabel(Number(mask))}</td><td><code>${escapeHtml(mask)}</code></td>
+    <td title="${escapeHtml(conditions)}" class="scope">${escapeHtml(scope)}</td>
+    <td>${escapeHtml(known && Object.hasOwn(options[type], code) ? options[type][code] : code)}</td>
+    <td>${button('edit-row', 'edit', 'Edit entry ' + (i+1), 'icon')}</td></tr>`;
+}
+
+function ruleBody(rule) {
+  const rows = entries(rule);
+  return `<div class="assign">
+    <div class="section"><h2>Group assignments</h2>${button('assign','edit','Edit groups')}</div>
+    ${listNames.map((k,i) => `<div class="assignment"><span>${i ? 'Excluded' : 'Included'}</span>
+      <div>${refs(rule,k).map(groupChip).join('') || 'None'}</div></div>`).join('')}
+    </div>
+    <div class="section table-title"><h2>Access entries <span class="count">${rows.length}</span></h2>${button('add-row','plus','Add entry')}</div>
+    <div class="table-wrap"><table><thead><tr><th>Action</th><th>Access</th><th>Mask</th><th>Applies to</th><th>Options</th><th></th></tr></thead>
+    <tbody>${rows.map(entryRow).join('')}</tbody></table></div>${rows.length ? '' : '<p class="empty">No access entries</p>'}`;
+}
+
+function groupBody(g) {
+  const linked = items('rules').filter(r => [...r.getElementsByTagName('GroupId')].some(n => same(n.textContent,idOf(g))));
+  const device = (g.getAttribute('Type') || 'Device') === 'Device';
+  return `<div class="assign"><div class="section"><h2>Assigned rules</h2></div>
+    <div class="chips">${linked.map(r => `<button class="chip" data-rule="${items('rules').indexOf(r)}">${icon('shield')}${escapeHtml(labelOf(r))}</button>`).join('') || 'None'}</div></div>
+    ${device ? `<div class="section table-title"><h2>Descriptors <span class="count">${escapeHtml(value(g,'MatchType'))}</span></h2>${button('add-row','plus','Add descriptor')}</div>
+    <div class="table-wrap"><table><thead><tr><th>Property</th><th>Value</th><th></th></tr></thead><tbody>
+    ${descriptorList(g).map((d,i) => `<tr data-row="${i}"><td>${escapeHtml(d.tagName)}</td><td class="break">${escapeHtml(d.textContent)}</td>
+    <td>${button('edit-row','edit','Edit descriptor ' + (i+1),'icon')}</td></tr>`).join('')}
+    </tbody></table></div>` : `<p class="empty">Edit this ${escapeHtml(g.getAttribute('Type'))} group in View XML.</p>`}`;
+}
+
+let timer;
+function notify(message) {
+  $('#notice').textContent = message;
+  $('#notice').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('#notice').hidden = true, 4500);
+}
+
+function change(kind = view) {
+  pristineSample = false;
+  dirty.add(kind);
+  render();
+}
+
+function replacePolicy(sample) {
+  if (pristineSample || !Object.values(policy).some(root => root.children.length)) return reset(sample);
+  modal(sample ? 'Load sample' : 'New policy', 'Replace both files in the editor?', () => reset(sample), 'Replace');
+}
+
+function download(kind) {
+  try {
+    checkDownload(kind);
+    const url = URL.createObjectURL(new Blob([exportXml(policy[kind])], {type:'application/xml'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName(kind);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    dirty.delete(kind);
+  } catch (e) {
+    modal('Check ' + fileName(kind), escapeHtml(e.message), () => switchTo(kind), 'View ' + types[kind].label + 's');
+  }
+}
+
+function importFiles(files) {
+  const incoming = {};
+  for (const {kind, root} of files) {
+    if (incoming[kind]) {
+      for (const el of children(root)) incoming[kind].append(el);
+    } else incoming[kind] = root;
+  }
+  const kinds = Object.keys(incoming);
+  const apply = () => {
+    if (pristineSample) reset();
+    for (const kind of kinds) {
+      policy[kind] = incoming[kind];
+      selected[kind] = undefined;
+      dirty.delete(kind);
+    }
+    switchTo(incoming.rules ? 'rules' : 'groups');
+    notify('Imported ' + kinds.map(fileName).join(' and '));
+  };
+  if (!pristineSample && kinds.some(k => items(k).length)) {
+    modal('Import XML', 'Replace ' + kinds.map(fileName).join(' and ') + ' in the editor?', apply, 'Replace');
+  } else apply();
+}
+
+$('#files').onchange = async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  try { importFiles(await Promise.all(files.map(readFile))); }
+  catch (err) { modal('Import failed', escapeHtml(err.message), () => $('#files').click(), 'Choose files'); }
+};
+$('#import').onclick = () => $('#files').click();
+$('#blank').onclick = () => replacePolicy();
+$('#theme').onclick = e => {
+  const dark = document.body.classList.toggle('dark');
+  const btn = e.currentTarget;
+  btn.innerHTML = icon(dark ? 'sun' : 'moon');
+  btn.title = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode';
+  btn.setAttribute('aria-label', btn.title);
+};
+for (const kind of Object.keys(types)) $('#' + kind).onclick = () => switchTo(kind);
+$('#filter').oninput = renderList;
+$('#add').onclick = () => editItem();
+$('#list').onclick = e => {
+  const row = e.target.closest('[data-index]');
+  if (row) {
+    selected[view] = items(view)[row.dataset.index];
+    render();
+    if (matchMedia('(max-width: 760px)').matches) $('#detail').scrollIntoView({block:'start'});
+  }
+};
+$('#detail').onclick = e => {
+  const btn = e.target.closest('button');
+  if (btn?.dataset.group !== undefined) return switchTo('groups', items('groups')[btn.dataset.group]);
+  if (btn?.dataset.rule !== undefined) return switchTo('rules', items('rules')[btn.dataset.rule]);
+  const row = e.target.closest('[data-row]');
+  if (row || btn?.dataset.action === 'add-row') {
+    const index = row?.dataset.row;
+    if (isRule()) editEntry(entries(current())[index]);
+    else editDescriptor(descriptorList(current())[index]);
+    return;
+  }
+  switch (btn?.dataset.action) {
+    case 'xml': editXml(); break;
+    case 'create': editItem(); break;
+    case 'edit': editItem(current()); break;
+    case 'delete': removeItem(); break;
+    case 'assign': editAssignments(current()); break;
+    case 'copy': navigator.clipboard.writeText(idOf(current())).then(() => notify('ID copied'), () => notify('Select the ID to copy it.')); break;
+  }
+};
+
+$('#downloads').innerHTML = Object.keys(types).map(k => button(k, 'code', fileName(k), 'plain')).join('');
+$('#samples').innerHTML = samples.map((s,i) => button(i, ['devices','usb','printer'][i], s.name, 'plain')).join('');
+$('#downloads').onclick = e => {
+  const btn = e.target.closest('button');
+  if (btn) download(btn.dataset.action);
+};
+$('#samples').onclick = e => {
+  const btn = e.target.closest('button');
+  if (btn) replacePolicy(samples[btn.dataset.action]);
+};
+function closeMenus() {
+  document.querySelectorAll('[data-menu]').forEach(btn => {
+    btn.setAttribute('aria-expanded', false);
+    $('#' + btn.dataset.menu).hidden = true;
+  });
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-menu]');
+  const open = btn && btn.getAttribute('aria-expanded') === 'false';
+  closeMenus();
+  if (open) {
+    $('#' + btn.dataset.menu).hidden = false;
+    btn.setAttribute('aria-expanded', true);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+window.addEventListener('beforeunload', e => {
+  if (dirty.size) { e.preventDefault(); e.returnValue = true; }
+});
+reset(samples[0]);
+</script>
+</body>
+</html>
