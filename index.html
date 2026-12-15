@@ -76,6 +76,12 @@ nav [aria-pressed=true]::after {
 }
 .menu button {width:100%;justify-content:start;padding:9px 12px}
 .menu button svg,.outline .glyph {color:var(--blue)}
+#migration {
+  display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:16px;
+  background:var(--select);border:1px solid var(--edge);border-radius:7px;
+}
+#migration>.glyph {color:var(--blue)}
+#migration button {margin-left:auto}
 .workspace {display:grid;grid-template-columns:clamp(298px,25.5vw,360px) minmax(0,1fr);gap:20px;padding-bottom:24px}
 .panel {background:var(--panel);border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
 aside {display:flex;flex-direction:column;min-height:520px;align-self:start;position:sticky;top:12px;height:calc(100dvh - 174px);max-height:740px}
@@ -304,6 +310,11 @@ footer button {min-width:80px}
         </div>
       </div>
     </div>
+    <div id="migration" hidden>
+      <i data-icon="check"></i>
+      <span role="status"><b>Legacy device groups migrated.</b> Review the group names and download PolicyGroups.xml to save the conversion.</span>
+      <button class="icon" aria-label="Dismiss migration notice"><i data-icon="x"></i></button>
+    </div>
     <div class="workspace">
       <aside class="panel">
         <div class="section">
@@ -379,13 +390,31 @@ function setValue(parent, tag, content, before = null) {
   if (el.textContent.trim() !== content) el.textContent = content;
 }
 
+function migrateGroups(legacy) {
+  const root = xmlNode(legacy, 'PolicyGroups');
+  for (const attr of legacy.attributes) root.setAttributeNS(attr.namespaceURI, attr.name, attr.value);
+  while (legacy.firstChild) root.append(legacy.firstChild);
+  legacy.replaceWith(root);
+  children(root, 'Group').forEach((group, i) => {
+    if (!group.getAttribute('Type')?.trim()) group.setAttribute('Type', 'Device');
+    if (!value(group, 'Name')) {
+      const comment = [...group.childNodes].find(n => n.nodeType === Node.COMMENT_NODE && n.data.trim());
+      const name = comment?.data.trim().replace(/\s+/g, ' ') || 'Device group ' + (i + 1);
+      setValue(group, 'Name', name, group.firstElementChild);
+    }
+  });
+  return root;
+}
+
 function parseFile(source) {
   if (/<!DOCTYPE/i.test(source)) throw Error('XML document types are not supported.');
   const doc = new DOMParser().parseFromString(source.trim(), 'application/xml');
   let root = doc.documentElement;
   if (doc.querySelector('parsererror')) throw Error('Invalid XML. Check the tags and escape & as &amp;.');
+  const migrated = root.tagName === 'Groups' && !root.namespaceURI;
+  if (migrated) root = migrateGroups(root);
   const kind = Object.keys(types).find(k => [types[k].root, types[k].item].includes(root.tagName));
-  if (!kind || root.namespaceURI) throw Error('Expected PolicyRules, PolicyGroups, PolicyRule or Group XML.');
+  if (!kind || root.namespaceURI) throw Error('Expected PolicyRules, PolicyGroups, Groups, PolicyRule or Group XML.');
   const {item, root: wrapper} = types[kind];
   if (root.tagName === item) {
     const outer = xmlNode(root, wrapper);
@@ -401,7 +430,7 @@ function parseFile(source) {
   for (const n of [...doc.childNodes].reverse()) {
     if (n.nodeType === Node.COMMENT_NODE) root.prepend(n);
   }
-  return {kind, root};
+  return {kind, root, migrated};
 }
 
 async function readFile(file) {
@@ -435,6 +464,74 @@ const items = kind => children(policy[kind], types[kind].item);
 const findGroup = id => items('groups').find(g => same(id, idOf(g)));
 const refs = (rule, list) => children(child(rule, list), 'GroupId').map(el => el.textContent.trim());
 const references = id => [...policy.rules.getElementsByTagName('GroupId')].filter(el => same(el.textContent, id));
+
+function updateRuleReferences(changes) {
+  // Resolve each original ID once so swaps and chains cannot cascade.
+  let count = 0;
+  for (const ref of policy.rules.getElementsByTagName('GroupId')) {
+    const id = changes.get(key(ref.textContent));
+    if (id) {
+      ref.textContent = id;
+      count++;
+    }
+  }
+  if (count) {
+    dirty.add('rules');
+    notify('Updated ' + plural(count, 'group reference') + '. Download both XML files.');
+  }
+}
+
+function groupIdChanges(root) {
+  const before = items('groups');
+  const after = children(root, 'Group');
+  const used = new Set([...policy.rules.querySelectorAll('PolicyRule, Entry')].map(el => key(idOf(el))));
+  for (const group of after) {
+    const id = formatId(idOf(group));
+    if (used.has(key(id))) throw Error('This ID is already in use: ' + id);
+    used.add(key(id));
+    group.setAttribute('Id', id);
+  }
+
+  // Match whole definitions before IDs to distinguish an ID swap from a reorder.
+  const changes = new Map();
+  const unmatched = new Set(before);
+  const available = new Set(after);
+  function matchUnique(signature) {
+    function index(groups) {
+      const map = new Map();
+      for (const group of groups) {
+        const k = signature(group);
+        if (k) map.set(k, map.has(k) ? null : group);
+      }
+      return map;
+    }
+    const candidates = index(available);
+    for (const [k, old] of index(unmatched)) {
+      const next = candidates.get(k);
+      if (!old || !next) continue;
+      unmatched.delete(old);
+      available.delete(next);
+      if (idOf(old) !== idOf(next)) changes.set(key(idOf(old)), idOf(next));
+    }
+  }
+  matchUnique(group => {
+    const copy = group.cloneNode(true);
+    copy.removeAttribute('Id');
+    return exportXml(copy);
+  });
+  matchUnique(group => key(idOf(group)));
+  matchUnique(group => value(group, 'Name'));
+  matchUnique(group => {
+    const list = child(group, 'DescriptorIdList');
+    return list && value(group, 'MatchType') + exportXml(list);
+  });
+  for (const group of unmatched) {
+    if (references(idOf(group)).length) {
+      throw Error('Cannot identify the replacement for “' + labelOf(group) + '”. Edit its ID separately or remove its rule references first.');
+    }
+  }
+  return changes;
+}
 
 function checkUnique(id, current) {
   for (const root of Object.values(policy)) {
@@ -620,11 +717,7 @@ function editItem(el) {
         list.append(createDescriptor(list));
         item.append(list);
       }
-      if (!rule && el && id !== idOf(el)) {
-        const linked = references(idOf(el));
-        for (const ref of linked) ref.textContent = id;
-        if (linked.length) dirty.add('rules');
-      }
+      if (!rule && el && id !== idOf(el)) updateRuleReferences(new Map([[key(idOf(el)), id]]));
       item.setAttribute('Id', id);
       setValue(item, 'Name', field('name'), item.firstElementChild);
       if (device) setValue(item, 'MatchType', field('match'), child(item, 'DescriptorIdList'));
@@ -917,11 +1010,18 @@ function editXml() {
   const original = exportXml(policy[view]);
   modal(fileName(view), '<textarea id="xml" class="mono" aria-label="XML" spellcheck="false"></textarea>', () => {
     if ($('#xml').value === original) return;
-    const {kind, root} = parseFile(field('xml'));
+    const {kind, root, migrated} = parseFile(field('xml'));
     if (kind !== view) throw Error('Expected ' + types[view].root + ' XML.');
     const previous = current();
+    let selectedId = previous && idOf(previous);
+    if (kind === 'groups') {
+      const changes = groupIdChanges(root);
+      updateRuleReferences(changes);
+      if (previous) selectedId = changes.get(key(selectedId)) || selectedId;
+      if (migrated) $('#migration').hidden = false;
+    }
     policy[view] = root;
-    selected[view] = previous && items(view).find(el => same(idOf(el),idOf(previous)));
+    selected[view] = previous && items(view).find(el => same(idOf(el),selectedId));
     change();
   }, 'Apply XML', true);
   $('#xml').value = original;
@@ -957,6 +1057,7 @@ const entries = rule => children(rule, 'Entry');
 const descriptorList = group => children(child(group, 'DescriptorIdList'));
 
 function reset(sample) {
+  $('#migration').hidden = true;
   for (const [kind, {root}] of Object.entries(types)) {
     policy[kind] = parseFile(`<${root}>${sample ? sample[kind].join('') : ''}</${root}>`).root;
   }
@@ -1113,9 +1214,10 @@ function download(kind) {
 
 function importFiles(files) {
   const incoming = {};
+  const migrated = files.some(file => file.migrated);
   for (const {kind, root} of files) {
     if (incoming[kind]) {
-      for (const el of children(root)) incoming[kind].append(el);
+      while (root.firstChild) incoming[kind].append(root.firstChild);
     } else incoming[kind] = root;
   }
   const kinds = Object.keys(incoming);
@@ -1126,6 +1228,8 @@ function importFiles(files) {
       selected[kind] = undefined;
       dirty.delete(kind);
     }
+    if (incoming.groups) $('#migration').hidden = !migrated;
+    if (migrated) dirty.add('groups');
     switchTo(incoming.rules ? 'rules' : 'groups');
     notify('Imported ' + kinds.map(fileName).join(' and '));
   };
@@ -1141,6 +1245,7 @@ $('#files').onchange = async e => {
   try { importFiles(await Promise.all(files.map(readFile))); }
   catch (err) { modal('Import failed', escapeHtml(err.message), () => $('#files').click(), 'Choose files'); }
 };
+$('#migration button').onclick = () => $('#migration').hidden = true;
 $('#import').onclick = () => $('#files').click();
 $('#blank').onclick = () => replacePolicy();
 $('#theme').onclick = e => {

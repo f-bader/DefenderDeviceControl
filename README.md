@@ -13,6 +13,12 @@ Create and edit Microsoft Defender for Endpoint Device Control policies for Wind
 
 The samples generate fresh IDs when the page loads. Save both files from the same session and replace example values such as `EXAMPLE0001` with your own device identifiers.
 
+## Legacy device groups
+
+Import a legacy `DeviceGroups.xml` with a `<Groups>` root to convert it to `<PolicyGroups>`. The editor preserves group IDs, descriptors, and existing names. It fills in missing types with `Device` and uses the first comment directly inside each unnamed group as its name. Groups without a comment get a numbered name.
+
+A banner confirms the conversion. Review the names and download `PolicyGroups.xml` to save it. The original file stays unchanged.
+
 ## Offline use and privacy
 
 [Download index.html](https://github.com/f-bader/DefenderDeviceControl/raw/refs/heads/main/index.html) and open it in a modern browser. All scripts, styles, icons, and examples are included. No installation or web server is required.
@@ -21,7 +27,7 @@ The editor processes XML locally in the browser. It does not upload policies, ru
 
 ## Before deployment
 
-Use **Edit group** to change a group ID and update its references in loaded rules. If you edit IDs directly in **View XML**, check both files. A group marked **External** references an ID missing from the loaded groups.
+Load both files before changing a group ID. **Edit group** and **View XML** update references in the loaded rules automatically. Download both files after an ID change. If the editor cannot match a referenced group after several XML changes, apply the ID change separately. A group marked **External** references an ID missing from the loaded groups.
 
 The editor performs basic checks. Validate both files with [Microsoft Defender’s XML validation commands](https://learn.microsoft.com/en-us/defender-endpoint/device-control-configure#validate-device-control-xml-files-with-mpcmdrun) and test the policy on a pilot device before deployment.
 
