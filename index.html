@@ -50,6 +50,16 @@ header {background:#10233e;color:white}
 .bar strong {color:white;font-size:18px;letter-spacing:-.35px}
 .divider {height:21px;width:1px;background:#ffffff55;margin:0 7px}
 .product {font-size:16px;font-weight:500}
+#platform {width:auto;margin:0 0 0 8px;padding:5px 8px;background:#1c3757;color:white;border-color:#58718d;font-weight:500;cursor:pointer}
+#macSettings {margin-bottom:8px}
+.mac-options {display:grid;gap:8px}
+.query {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:6px;margin:0}
+#fields .mac-options label {display:flex;align-items:center;gap:8px;font-weight:400}
+@media(max-width:540px) {
+  .bar .product,.bar .divider {display:none}
+  #platform {margin-left:2px;font-size:13px}
+  .toolbar .actions {flex-wrap:wrap;justify-content:center}
+}
 .docs {margin-left:auto;text-decoration:none;color:#edf4ff;font-size:13px;font-weight:400}
 .bar button.icon {color:white}
 .bar button.icon:hover,.docs:hover {background:#ffffff1a}
@@ -165,6 +175,9 @@ code {font:13px/1.45 Consolas,monospace;color:var(--text);padding:2px 6px;border
 .dark .AuditAllowed,.dark .tile.shield {color:#c6a9ff}
 .dark .AuditDenied,.dark .tile.disc {color:#ffba76}
 small {display:block;color:var(--sub);font-weight:400;font-size:13px}
+.compat {display:flex;align-items:flex-start;gap:7px;margin-top:8px}
+.compat .glyph {color:var(--blue);width:16px;height:16px;margin-top:1px}
+td small {margin-top:3px;font-size:12px}
 .empty,.empty-state {text-align:center;padding:35px 12px;color:var(--sub)}
 .empty-state {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:450px}
 .empty-state>svg {width:50px;height:50px;color:var(--blue)}
@@ -276,6 +289,51 @@ footer button {min-width:80px}
   #list {max-height:152px}
   .bar .docs {padding:3px}
 }
+nav .count.attention {color:var(--text);background:color-mix(in srgb,#e9a100 24%,var(--panel))}
+#troubleshooting {display:grid;grid-template-columns:minmax(285px,31%) minmax(0,1fr);align-items:start;gap:20px;padding-bottom:24px}
+#checks {padding:18px;overflow-wrap:anywhere}
+#checks .section {gap:8px;flex-wrap:wrap}
+#checks .summary {display:flex;align-items:center;gap:7px;margin:16px 0 6px;font-weight:600}
+#checks .summary .glyph {color:var(--blue)}
+.finding {margin-top:12px;padding:12px 0 0;border-top:1px solid var(--line);font-size:13.5px}
+.finding button {white-space:normal;text-align:left;overflow-wrap:anywhere;min-height:0;margin:0;padding:0 0 4px;max-width:100%}
+#guide {min-width:0;overflow:hidden}
+#guide details+details {border-top:1px solid var(--line)}
+#guide summary {display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600;color:var(--fg);cursor:pointer;list-style:none}
+#guide summary::-webkit-details-marker {display:none}
+#guide summary:hover {background:var(--hover)}
+#guide summary .glyph:first-child {color:var(--blue)}
+#guide summary .count {margin-left:auto}
+#guide summary .down {color:var(--sub)}
+#guide details[open] .down {transform:rotate(180deg)}
+.steps {padding:0 18px 17px;line-height:1.55;overflow-wrap:anywhere}
+.steps p,.steps ol {margin:0 0 10px}
+.steps ol {padding-left:22px}
+.steps li+li {margin-top:5px}
+.steps a {color:var(--blue);font-size:13px;font-weight:500}
+.steps a+a {margin-left:14px}
+.steps dl {margin:8px 0 12px}
+.steps dt {font-weight:600;color:var(--fg)}
+.steps dd {margin:1px 0 8px;color:var(--sub);font-size:13.5px}
+.snippet {border:1px solid var(--line);border-radius:7px;margin:12px 0;background:var(--soft)}
+.snippet .section {padding:5px 13px;font-size:13px;gap:8px}
+.snippet pre {padding:4px 13px 12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.snippet button {font-size:13px}
+.snippet small {padding:9px 13px;border-top:1px solid var(--line);background:var(--panel);border-radius:0 0 7px 7px}
+@media(max-width:1100px) {
+  .toolbar {flex-wrap:wrap}
+  .toolbar nav {gap:16px}
+}
+@media(max-width:880px) {
+  #troubleshooting {grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:540px) {
+  .toolbar nav {width:100%;gap:5px}
+  nav button {font-size:13px;white-space:normal}
+  nav .glyph {display:none}
+  #guide summary {padding:13px 12px;gap:6px}
+  .steps {padding:0 12px 12px}
+}
   </style>
 </head>
 <body>
@@ -293,6 +351,10 @@ footer button {min-width:80px}
         <path fill="#0956c9" d="m4 24 12-8v19Q8 31 4 24"/>
       </svg>
       <strong>Defender</strong><span class="divider"></span><span class="product">Device Control</span>
+      <select id="platform" aria-label="Policy platform">
+        <option value="windows">Windows · XML</option>
+        <option value="mac">macOS · JSON</option>
+      </select>
       <a class="docs" href="https://learn.microsoft.com/defender-endpoint/device-control-policies" target="_blank" rel="noopener" aria-label="Microsoft documentation"><i data-icon="book"></i><span>Documentation</span><i data-icon="external"></i></a>
       <button id="theme" class="icon" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-icon="moon"></i></button>
     </div>
@@ -302,6 +364,7 @@ footer button {min-width:80px}
       <nav aria-label="Policy files">
         <button id="rules"><i data-icon="shield"></i>Policy rules <span class="count"></span></button>
         <button id="groups"><i data-icon="devices"></i>Device groups <span class="count"></span></button>
+        <button id="trouble" aria-pressed="false" aria-controls="troubleshooting"><i data-icon="diagnose"></i>Troubleshooting <span class="count attention" hidden></span></button>
       </nav>
       <div class="actions">
         <div class="dropdown">
@@ -309,7 +372,8 @@ footer button {min-width:80px}
           <div class="menu" id="samples" hidden></div>
         </div>
         <button id="import"><i data-icon="upload"></i>Import XML</button>
-        <div class="dropdown">
+        <button id="downloadMac" class="primary" hidden><i data-icon="download"></i>Download JSON</button>
+        <div class="dropdown" id="windowsDownloads">
           <button data-menu="downloads" aria-expanded="false" class="primary"><i data-icon="download"></i>Download XML<i data-icon="down"></i></button>
           <div class="menu" id="downloads" hidden></div>
         </div>
@@ -320,6 +384,10 @@ footer button {min-width:80px}
       <span role="status"></span>
       <button class="icon" aria-label="Dismiss migration notice"><i data-icon="x"></i></button>
     </div>
+    <div id="troubleshooting" hidden>
+      <section id="checks" class="panel" aria-label="Policy checks"></section>
+      <section id="guide" class="panel" aria-label="Troubleshooting guide"></section>
+    </div>
     <div class="workspace">
       <aside class="panel">
         <div class="section">
@@ -329,6 +397,7 @@ footer button {min-width:80px}
         <label class="search"><i data-icon="search"></i><input id="filter" type="search" autocomplete="off"></label>
         <div id="list"></div>
         <div class="aside-foot">
+          <button id="macSettings" hidden><i data-icon="settings"></i>Policy settings</button>
           <button id="blank"><i data-icon="new"></i>New policy</button>
         </div>
       </aside>
@@ -336,6 +405,7 @@ footer button {min-width:80px}
     </div>
   </main>
   <input type="file" id="files" accept=".xml,text/xml,application/xml" multiple hidden>
+  <input type="file" id="macFile" accept=".json,application/json" hidden>
   <dialog aria-labelledby="modalTitle">
     <form id="form">
       <div class="modal-head"><h2 id="modalTitle"></h2><button class="icon" type="button" aria-label="Close" id="close"><i data-icon="x"></i></button></div>
@@ -370,7 +440,7 @@ const options = {
 const children = (node, tag) => Array.from(node?.children || []).filter(el => !tag || el.tagName === tag);
 const child = (node, tag) => children(node, tag)[0];
 const value = (node, tag) => child(node, tag)?.textContent.trim() || '';
-const idOf = node => node.getAttribute('Id') || '';
+const idOf = node => mac ? node.id || '' : node.getAttribute('Id') || '';
 const key = id => id.trim().replace(/^\{|\}$/g, '').toLowerCase();
 const same = (a, b) => key(a) === key(b);
 const newId = () => '{' + crypto.randomUUID() + '}';
@@ -505,9 +575,10 @@ function exportXml(root) {
   return new XMLSerializer().serializeToString(copy) + '\n';
 }
 
-const items = kind => children(policy[kind], types[kind].item);
+const items = kind => mac ? policy[kind] : children(policy[kind], types[kind].item);
 const findGroup = id => items('groups').find(g => same(id, idOf(g)));
-const refs = (rule, list) => children(child(rule, list), 'GroupId').map(el => el.textContent.trim());
+const refs = (rule, list) => mac ? rule?.[macLists[list]] || [] :
+  children(child(rule, list), 'GroupId').map(el => el.textContent.trim());
 const references = id => [...policy.rules.getElementsByTagName('GroupId')].filter(el => same(el.textContent, id));
 
 function updateRuleReferences(changes) {
@@ -674,6 +745,7 @@ const samples = [
 
 <script>
 const paths = {
+  diagnose: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h5l3-6 4 12 3-6h5',
   shield: 'M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5z M8 12l3 3 5-6',
   devices: 'M12 17H4q-2 0-2-2V6q0-2 2-2h14q2 0 2 2v1 M7 21h5 M10 17v4 M16 9h5q1 0 1 1v10q0 1-1 1h-5q-1 0-1-1V10q0-1 1-1 M18 18.5h1',
   book: 'M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15',
@@ -693,6 +765,8 @@ const paths = {
   more: 'M5 12a.6.6 0 1 0 .1 0m7 0a.6.6 0 1 0 .1 0m7 0a.6.6 0 1 0 .1 0',
   usb: 'M9 8V2h6v6M7 8h10v9a5 5 0 0 1-10 0zM12 15v3',
   printer: 'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z M17 11.5h1',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6M12 7v.5',
+  settings: 'M3 6h5m4 0h9M3 18h10m4 0h4M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   disc: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm-9 0a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6',
   trash: 'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
   check: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12l3 3 7-7',
@@ -740,6 +814,7 @@ const field = id => $('#' + id).value.trim();
 const idInput = (el, label) => input('uid', label + ' ID', el ? idOf(el) : newId(), 'required class="mono"');
 
 function editItem(el) {
+  if (mac) return editMacItem(el);
   const rule = isRule();
   const label = types[view].label;
   const device = !rule && (!el || (el.getAttribute('Type') || 'Device') === 'Device');
@@ -747,6 +822,7 @@ function editItem(el) {
     input('name', 'Name', value(el, 'Name'), 'required') + idInput(el, rule ? 'Rule' : 'Group') +
     (device ? select('match', 'Match type', matchTypes, value(el,'MatchType')) : '') +
     (device && !el ? descriptorFields() : '') +
+    (!rule && el && !device ? advancedGroupNote(el.getAttribute('Type')) : '') +
     (rule && !el ? assignmentFields() : '') +
     (!rule && el && references(idOf(el)).length ? '<small>Changing the ID also updates the loaded rules.</small>' : ''),
     () => {
@@ -776,11 +852,12 @@ function editItem(el) {
 
 function removeItem() {
   const item = current();
-  if (!isRule() && references(idOf(item)).length) {
-    return modal('Group in use', 'Remove this group from its rules before deleting it.', () => switchTo('rules'), 'View rules');
+  if (!isRule() && (mac ? macReferences(policy, item.id).length : references(idOf(item)).length)) {
+    return modal('Group in use', 'Remove references to this group before deleting it.', () => switchTo('rules'), 'View rules');
   }
   modal('Delete ' + types[view].label, 'Delete “' + escapeHtml(labelOf(item)) + '”?', () => {
-    item.remove();
+    if (mac) items(view).splice(items(view).indexOf(item), 1);
+    else item.remove();
     change();
   }, 'Delete');
 }
@@ -788,7 +865,7 @@ function removeItem() {
 const scopeWarning = '<p class="scope-warning" role="status"><b>No included groups.</b> This rule may apply broadly. Check its scope and your default enforcement setting before deployment.</p>';
 
 function assignmentFields(rule) {
-  const groups = items('groups').filter(g => (g.getAttribute('Type') || 'Device') === 'Device');
+  const groups = items('groups').filter(g => mac || (g.getAttribute('Type') || 'Device') === 'Device');
   const ids = new Map(groups.map(g => [key(idOf(g)), idOf(g)]));
   for (const list of listNames) for (const id of refs(rule,list)) ids.set(key(id), id);
   return `<div class="group-picker"><div class="group-line"><b>Device group</b><span>Assignment</span></div>
@@ -808,7 +885,7 @@ function groupLine(id, assignment) {
 }
 
 function addId() {
-  const id = formatId(field('manual'));
+  const id = mac ? macId(field('manual')) : formatId(field('manual'));
   const line = [...document.querySelectorAll('select[data-id]')].find(el => same(el.dataset.id,id));
   if (line) line.value = field('mode');
   else $('.group-picker').insertAdjacentHTML('beforeend',groupLine(id,field('mode')));
@@ -829,7 +906,17 @@ function bindAssignments() {
 function saveAssignments(rule) {
   if (field('manual')) addId();
   const lines = [...document.querySelectorAll('select[data-id]')];
-  const assignments = listNames.map(list => lines.filter(line => line.value === list).map(line => formatId(line.dataset.id)));
+  const assignments = listNames.map(list => lines.filter(line => line.value === list)
+    .map(line => mac ? macId(line.dataset.id) : formatId(line.dataset.id)));
+  if (mac) {
+    listNames.forEach((list, i) => {
+      const previous = refs(rule, list);
+      if (previous.length !== assignments[i].length || previous.some(id => !assignments[i].includes(id))) {
+        rule[macLists[list]] = assignments[i];
+      }
+    });
+    return;
+  }
   listNames.forEach((list, i) => {
     const target = child(rule, list) || rule.insertBefore(xmlNode(rule, list),
       (!i && child(rule, listNames[1])) || child(rule, 'Entry') || null);
@@ -848,13 +935,45 @@ function editAssignments(rule) {
   bindAssignments();
 }
 
-function deleteRow(row, label) {
+function deleteRow(row, label, remove = () => row.remove()) {
   if (!row) return;
   $('#extra').innerHTML = button('remove','trash','Delete','remove');
   $('#extra button').onclick = () => modal('Delete ' + label, 'Remove this ' + label + '?', () => {
-    row.remove();
+    remove();
     change();
   }, 'Delete');
+}
+
+// Device properties and group types from Microsoft Learn, device-control-policies.
+function descriptorSupport(tag, val) {
+  switch (tag) {
+    case 'PrimaryId':
+      switch (val) {
+        case 'PrinterDevices': return 'Windows printers only.';
+        case 'CdRomDevices': return 'Windows optical drives only.';
+        case 'WpdDevices': return 'Windows Portable Devices (WPD). macOS uses portable_devices in JSON.';
+        case 'RemovableMediaDevices': return 'Removable media on Windows and macOS. macOS uses JSON.';
+        default: return '';
+      }
+    case 'PrinterConnectionId': return 'Windows printers only.';
+    case 'FriendlyNameId':
+    case 'VID_PID': return 'Windows only, including printers.';
+    case 'SerialNumberId':
+    case 'VID':
+    case 'PID': return 'Windows and macOS devices, excluding printers. macOS uses JSON.';
+    case 'DeviceEncryptionStateId': return 'Windows BitLocker only (preview). Printers are excluded.';
+    case 'InstancePathId':
+    case 'DeviceId':
+    case 'HardwareId':
+    case 'BusId': return 'Windows devices only, excluding printers.';
+    default: return '';
+  }
+}
+
+function advancedGroupNote(type) {
+  if (!['Network', 'VPNConnection', 'File', 'PrintJob'].includes(type)) return '';
+  const scope = type === 'PrintJob' ? 'Windows print jobs only.' : 'Windows only.';
+  return `<small class="compat">${icon('info')}${scope} Use this group in advanced conditions.</small>`;
 }
 
 // Read-only lookups for the Windows device descriptor selected in the form.
@@ -943,7 +1062,7 @@ const descriptorHelp = {
   DeviceEncryptionStateId: {
     code: `Get-BitLockerVolume |
   Format-List MountPoint, VolumeStatus, ProtectionStatus`,
-    hint: 'Run as administrator. Choose BitlockerEncrypted for a fully encrypted volume or Plain for a fully decrypted one.'
+    hint: 'Run as administrator. Choose BitlockerEncrypted for a fully encrypted volume or Plain for a fully decrypted one. APFS encryption is available only in macOS JSON policies.'
   }
 };
 
@@ -956,22 +1075,28 @@ function showDescriptorHelp(tag) {
   const block = panel.querySelector('pre');
   block.textContent = code;
   panel.querySelector('small').textContent = hint;
+  bindCopy(panel);
+}
+function bindCopy(panel) {
+  const block = panel.querySelector('pre');
   const label = panel.querySelector('span');
   panel.querySelector('button').onclick = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(block.textContent);
       label.textContent = 'Copied';
     } catch {
       block.focus();
       window.getSelection().selectAllChildren(block);
-      label.textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';
+      label.textContent = document.execCommand('copy') ? 'Copied' : 'Copy the selected text';
     }
+    setTimeout(() => label.textContent = 'Copy', 2500);
   };
 }
 
 function descriptorFields(d) {
   const names = d && !descriptors.includes(d.tagName) ? [d.tagName, ...descriptors] : descriptors;
-  return select('property','Property',names,d?.tagName) + '<div id="descriptor"></div><div id="lookup"></div>';
+  return select('property','Property',names,d?.tagName) +
+    `<div><div id="descriptor"></div><small class="compat" hidden>${icon('info')}<span id="support" role="status"></span></small></div><div id="lookup"></div>`;
 }
 function bindDescriptor(d) {
   const update = () => {
@@ -981,6 +1106,13 @@ function bindDescriptor(d) {
     $('#descriptor').innerHTML = Array.isArray(values) ?
       select('val', 'Value', [...new Set([...values, ...(original ? [original] : [])])], original) :
       input('val', 'Value', original, 'required' + (tag === 'VID_PID' ? ' placeholder="1234_ABCD"' : ''));
+    const updateSupport = () => {
+      const note = descriptorSupport(tag, field('val'));
+      $('#support').textContent = note;
+      $('#support').parentElement.hidden = !note;
+    };
+    if (tag === 'PrimaryId') $('#val').onchange = updateSupport;
+    updateSupport();
     showDescriptorHelp(tag);
   };
   $('#property').onchange = update;
@@ -1018,6 +1150,7 @@ function editEntry(entry) {
     <label>Options<select id="options"></select></label></div>
     <fieldset><legend>Access mask <span class="count" id="mask">${mask}</span></legend>
       <div class="bits">${permissions.map((name,i) => `<label><input type="checkbox" value="${1 << i}" ${mask & (1 << i) ? 'checked' : ''}>${name}</label>`).join('')}</div>
+      <small class="compat">${icon('info')}Print (64) is for printers only. Disk and file permissions apply to removable media, optical drives and Windows portable devices.</small>
     </fieldset>` +
     input('sid','User or group SID / Entra object ID',value(entry,'Sid'),'placeholder="Everyone"') +
     input('computer','Computer SID / Entra group ID',value(entry,'ComputerSid'),'placeholder="All computers"') +
@@ -1076,8 +1209,11 @@ function editXml() {
     selected[view] = previous && items(view).find(el => same(idOf(el),selectedId));
     change();
   }, 'Apply XML', true);
+  bindSource(original, 'XML');
+}
+function bindSource(original, format) {
   $('#xml').value = original;
-  $('#extra').innerHTML = button('copyXml','copy','Copy XML');
+  $('#extra').innerHTML = button('copyXml','copy','Copy ' + format);
   $('#extra button').onclick = async () => {
     try {
       await navigator.clipboard.writeText($('#xml').value);
@@ -1088,14 +1224,407 @@ function editXml() {
 </script>
 
 <script>
+// macOS Device Control v2 uses a single policy document. Keep the original
+// objects when editing so optional properties and nested queries survive.
+const macLists = {IncludedIdList:'includeGroups', ExcludedIdList:'excludeGroups'};
+const macFileName = 'device-control-policy.json';
+const macDevices = {
+  removableMedia:'Removable media', appleDevice:'Apple devices', portableDevice:'Portable devices',
+  bluetoothDevice:'Bluetooth devices', generic:'Generic'
+};
+const macFamilies = {
+  removable_media_devices:'Removable media', apple_devices:'Apple devices',
+  portable_devices:'Portable devices', bluetooth_devices:'Bluetooth devices'
+};
+const macAccess = {
+  removableMedia:['read','write','execute'],
+  appleDevice:['download_files_from_device','download_photos_from_device','sync_content_to_device','backup_device','update_device'],
+  portableDevice:['download_files_from_device','send_files_to_device','download_photos_from_device','debug'],
+  bluetoothDevice:['download_files_from_device','send_files_to_device'],
+  generic:['generic_read','generic_write','generic_execute']
+};
+const macActions = {allow:'Allow',deny:'Deny',auditAllow:'AuditAllowed',auditDeny:'AuditDenied'};
+const macOptions = {
+  allow:['disable_audit_allow'], deny:['disable_audit_deny'],
+  auditAllow:['send_event'], auditDeny:['send_event','show_notification']
+};
+const macProperties = {
+  primaryId:'Device family', vendorId:'Vendor ID', productId:'Product ID', serialNumber:'Serial number',
+  groupId:'Group ID', encryption:'Encryption', mediaSerialNumber:'SD card serial number',
+  mediaProductName:'SD card product name', mediaApplicationId:'SD card application ID'
+};
+const macMatch = {all:'Match all',any:'Match any',and:'Match all (and)',or:'Match any (or)'};
+const macId = raw => formatId(raw).slice(1,-1);
+const macFeature = type => type === 'generic' ? 'genericDevice' : type;
+const macEnabled = type => policy.settings.features?.[macFeature(type)]?.disable === false;
+const macSource = () => JSON.stringify(policy,null,2) + '\n';
+const macSamples = ['Read-only removable media','Audit Apple devices','Block Bluetooth transfers'];
+
+function macSample(index) {
+  const type = ['removableMedia','appleDevice','bluetoothDevice'][index];
+  const family = ['removable_media_devices','apple_devices','bluetooth_devices'][index];
+  const group = {$type:'device',id:crypto.randomUUID(),name:macDevices[type],
+    query:{$type:'all',clauses:[{$type:'primaryId',value:family}]}};
+  const entry = (action, access, options) => ({
+    $type:type,id:crypto.randomUUID(),enforcement:{$type:action,...(options ? {options} : {})},access
+  });
+  const entries = index === 1 ? [entry('auditAllow',macAccess[type],['send_event'])] :
+    [entry('deny',index ? macAccess[type] : ['write','execute']),
+     entry('auditDeny',index ? macAccess[type] : ['write','execute'],['send_event','show_notification'])];
+  if (!index) entries.unshift(entry('allow',['read']));
+  return {groups:[group], rules:[{id:crypto.randomUUID(),name:macSamples[index],includeGroups:[group.id],entries}],
+    settings:{features:{[type]:{disable:false}},global:{defaultEnforcement:'allow'}}};
+}
+
+function macLeaves(query) {
+  if (query.$type === 'not') return macLeaves(query.query);
+  return query.clauses ? query.clauses.flatMap(macLeaves) : [query];
+}
+
+// Return the actual reference locations, including group-to-group conditions.
+function macReferences(doc,id) {
+  const found = [];
+  for (const r of doc.rules) for (const name of Object.values(macLists)) {
+    r[name]?.forEach((ref,i) => { if (same(ref,id)) found.push([r[name],i]); });
+  }
+  for (const group of doc.groups) for (const c of macLeaves(group.query)) {
+    if (c.$type === 'groupId' && same(c.value,id)) found.push([c,'value']);
+  }
+  return found;
+}
+
+function checkMacClause(tag,v) {
+  if (tag === 'mediaSerialNumber') {
+    if (!Number.isSafeInteger(v)) throw Error('Enter an integer SD card serial number.');
+    return;
+  }
+  if (typeof v !== 'string' || !v.trim()) throw Error('Enter a value for ' + tag + '.');
+  if (tag === 'primaryId' && !Object.hasOwn(macFamilies,v)) throw Error('Unknown device family.');
+  if (tag === 'encryption' && v !== 'apfs') throw Error('Use apfs for encryption.');
+  if (tag === 'groupId' && !guid.test(v)) throw Error('Group ID must be a UUID without braces.');
+  if (['vendorId','productId'].includes(tag) && !/^[0-9a-f]{4}$/i.test(v)) throw Error('Enter four hexadecimal digits.');
+}
+
+// Allow unfinished drafts in the editor. Check required contents and resolved
+// references at download time, when the policy must stand on its own.
+function checkMac(doc, exporting = false) {
+  const object = v => v && typeof v === 'object' && !Array.isArray(v);
+  const strings = list => Array.isArray(list) && list.every(v => typeof v === 'string');
+  if (!object(doc) || !Array.isArray(doc.groups) || !Array.isArray(doc.rules) || !object(doc.settings))
+    throw Error('Expected a macOS policy with groups, rules and settings.');
+  const s = doc.settings;
+  for (const k of ['features','global','ux']) if (k in s && !object(s[k])) throw Error('Invalid settings.' + k);
+  for (const type of Object.keys(macDevices)) {
+    const f = s.features?.[macFeature(type)];
+    if (f !== undefined && (!object(f) || ('disable' in f && typeof f.disable !== 'boolean')))
+      throw Error('Invalid feature settings for ' + macDevices[type] + '.');
+  }
+  if (s.global && 'defaultEnforcement' in s.global && !['allow','deny'].includes(s.global.defaultEnforcement))
+    throw Error('Default enforcement must be allow or deny.');
+  if (s.ux && 'navigationTarget' in s.ux && typeof s.ux.navigationTarget !== 'string')
+    throw Error('The notification link must be a string.');
+  if (exporting && (!doc.groups.length || !doc.rules.length)) throw Error('Add at least one group and one rule.');
+  const used = new Set(), prior = new Set();
+  function unique(item,entry = false) {
+    if (!object(item) || (!entry && typeof item.name !== 'string')) throw Error('Expected a named rule or group.');
+    if (entry && !('id' in item)) return;
+    if (typeof item.id !== 'string' || !guid.test(item.id)) throw Error('Use UUIDs without braces for macOS IDs.');
+    if (used.has(key(item.id))) throw Error('Duplicate ID ' + item.id);
+    used.add(key(item.id));
+  }
+  function query(q, depth = 0) {
+    if (depth > 64 || !object(q) || typeof q.$type !== 'string') throw Error('Invalid or excessively nested group query.');
+    if (q.$type === 'not' && !('clauses' in q)) return query(q.query,depth+1);
+    if (!Object.hasOwn(macMatch,q.$type) || !Array.isArray(q.clauses) || !q.clauses.length)
+      throw Error('Expected a group query with one or more conditions.');
+    for (const c of q.clauses) {
+      if (!object(c) || typeof c.$type !== 'string') throw Error('Invalid group condition.');
+      if (c.$type === 'not' || Object.hasOwn(macMatch,c.$type)) query(c,depth+1);
+      else {
+        if (!Object.hasOwn(macProperties,c.$type) || 'clauses' in c) throw Error('Unsupported condition ' + c.$type);
+        checkMacClause(c.$type,c.value);
+        if (exporting && c.$type === 'groupId' && !prior.has(key(c.value)))
+          throw Error('Define group ' + c.value + ' before the group that references it.');
+      }
+    }
+  }
+  for (const g of doc.groups) {
+    unique(g);
+    if (g.$type !== 'device') throw Error('Use device groups for macOS.');
+    query(g.query);
+    prior.add(key(g.id));
+  }
+  for (const r of doc.rules) {
+    unique(r);
+    const assigned = new Set();
+    for (const k of Object.values(macLists)) {
+      if (!(k in r)) continue;
+      if (!strings(r[k])) throw Error('Expected a list of IDs for ' + k + '.');
+      for (const id of r[k]) {
+        if (!guid.test(id) || assigned.has(key(id))) throw Error('Invalid or repeated assignment in ' + r.name + '.');
+        if (exporting && !prior.has(key(id))) throw Error('Missing group ' + id + ' in ' + r.name + '.');
+        assigned.add(key(id));
+      }
+    }
+    if (!Array.isArray(r.entries) || (exporting && !r.entries.length)) throw Error('Add an entry to ' + r.name + '.');
+    for (const e of r.entries) {
+      unique(e,true);
+      const f = e.enforcement;
+      if (typeof e.$type !== 'string' || !Object.hasOwn(macAccess,e.$type) || !object(f) ||
+          typeof f.$type !== 'string' || !Object.hasOwn(macOptions,f.$type)) throw Error('Unknown entry type or action in ' + r.name + '.');
+      if (!strings(e.access) || !e.access.length || new Set(e.access).size !== e.access.length ||
+          e.access.some(v => !macAccess[e.$type].includes(v))) throw Error('Check the access operations in ' + r.name + '.');
+      const opts = 'options' in f ? f.options : [];
+      if (!strings(opts) || new Set(opts).size !== opts.length || (f.$type.startsWith('audit') && !opts.length))
+        throw Error('Check the enforcement options in ' + r.name + '.');
+      if (exporting && opts.some(v => !macOptions[f.$type].includes(v)))
+        throw Error('Edit entry ' + (r.entries.indexOf(e) + 1) + ' in “' + r.name + '” to review unsupported options.');
+    }
+  }
+}
+
+function replaceMac(next, title, sample = false) {
+  const apply = () => {
+    policy = next;
+    pristineSample = sample;
+    selected = {};
+    dirty.clear();
+    switchTo(!sample && !next.rules.length ? 'groups' : 'rules');
+  };
+  if (pristineSample || (!dirty.size && !policy.groups.length && !policy.rules.length && !Object.keys(policy.settings).length)) apply();
+  else modal(title, 'Replace the current macOS policy, including its settings?', apply, 'Replace');
+}
+
+function editMacJson() {
+  const original = macSource();
+  modal(macFileName,'<textarea id="xml" class="mono" aria-label="JSON" spellcheck="false"></textarea>',() => {
+    if ($('#xml').value === original) return;
+    const next = JSON.parse(field('xml'));
+    checkMac(next);
+    // Only repair dangling references when an unchanged group has a unique new ID.
+    for (const old of policy.groups) {
+      if (next.groups.some(g => same(g.id,old.id))) continue;
+      const matches = next.groups.filter(g => !findGroup(g.id) && g.name === old.name &&
+        JSON.stringify(g.query) === JSON.stringify(old.query));
+      if (matches.length === 1 && policy.groups.filter(g => g.name === old.name).length === 1) {
+        for (const [obj,k] of macReferences(next,old.id)) obj[k] = matches[0].id;
+      } else if (macReferences(next,old.id).length) throw Error('Update references to ' + old.name + ' before removing its ID.');
+    }
+    const previous = current();
+    policy = next;
+    selected = {[view]:previous && items(view).find(x => same(x.id,previous.id))};
+    change();
+  },'Apply JSON',true);
+  bindSource(original,'JSON');
+}
+
+function editMacSettings() {
+  const s = policy.settings;
+  const types = Object.keys(macDevices);
+  const states = {'':'Not configured',enabled:'Enabled',disabled:'Disabled'};
+  modal('Policy settings',
+    select('defaultAction','Default enforcement',['','allow','deny'],s.global?.defaultEnforcement || '',
+      {'':'Not configured (allow)',allow:'Allow',deny:'Deny'}) +
+    '<div><h2>Device protection</h2><small>Protection is off unless enabled for the device type.</small></div>' +
+    types.map(type => {
+      const disabled = s.features?.[macFeature(type)]?.disable;
+      return select(type,macDevices[type],Object.keys(states),disabled === undefined ? '' : disabled ? 'disabled' : 'enabled',states);
+    }).join('') +
+    input('target','Notification link',s.ux?.navigationTarget || '','placeholder="https://support.example.com"'), () => {
+      const action = field('defaultAction'), url = field('target');
+      if (url && !/^https?:\/\/\S+$/i.test(url) && url !== s.ux?.navigationTarget) throw Error('Enter an HTTP or HTTPS link.');
+      if (action) (s.global ??= {}).defaultEnforcement = action;
+      else if (s.global) delete s.global.defaultEnforcement;
+      if (url) (s.ux ??= {}).navigationTarget = url;
+      else if (s.ux?.navigationTarget) delete s.ux.navigationTarget;
+      for (const type of types) {
+        const name = macFeature(type), state = field(type);
+        if (state) ((s.features ??= {})[name] ??= {}).disable = state === 'disabled';
+        else if (s.features?.[name]) delete s.features[name].disable;
+      }
+      change();
+    });
+}
+
+function macUnique(item) {
+  const id = macId(field('uid'));
+  if ([...policy.groups,...policy.rules,...policy.rules.flatMap(r => r.entries)]
+      .some(obj => obj !== item && obj.id && same(obj.id,id))) throw Error('This ID is already in use.');
+  return id;
+}
+const macIdentity = (obj,label) => input('uid',label + ' ID',obj?.id ?? crypto.randomUUID(),'required class="mono"');
+
+function editMacItem(item) {
+  const rule = isRule(), label = types[view].label;
+  const match = item?.query?.$type || 'all';
+  const simple = !rule && match !== 'not';
+  modal((item ? 'Edit ' : 'New ') + label,
+    input('name','Name',item?.name || '','required') + macIdentity(item,rule ? 'Rule' : 'Group') +
+    (simple ? select('match','Match type',['and','or'].includes(match) ? ['and','or'] : ['all','any'],match,macMatch) : '') +
+    (!item ? rule ? assignmentFields() : macClauseFields() :
+      !rule ? '<small>Changing the ID also updates rules and group conditions.</small>' : ''), () => {
+      const id = macUnique(item), name = field('name');
+      if (!name) throw Error('Enter a name.');
+      const next = item || (rule ? {entries:[]} : {$type:'device',query:{clauses:[readMacClause()]}});
+      if (rule && !item) saveAssignments(next);
+      if (simple) next.query.$type = field('match');
+      if (!rule && item && item.id !== id) {
+        for (const [obj,k] of macReferences(policy,item.id)) obj[k] = id;
+      }
+      Object.assign(next,{name,id});
+      if (!item) items(view).push(next);
+      selected[view] = next;
+      change();
+    }, item ? 'Save' : 'Create');
+  if (!item) rule ? bindAssignments() : bindMacClause();
+}
+
+function macClauseFields(c) {
+  return select('property','Property',Object.keys(macProperties),c?.$type,macProperties) + '<div id="condition"></div>';
+}
+function bindMacClause(c, group) {
+  const update = () => {
+    const tag = field('property');
+    const original = tag === c?.$type ? c.value : '';
+    let control = input('val','Value',original,'required'), hint = '';
+    if (tag === 'primaryId') control = select('val','Device family',Object.keys(macFamilies),original,macFamilies);
+    if (tag === 'encryption') {
+      control = select('val','Encryption',['apfs'],'apfs',{apfs:'APFS encrypted'});
+      hint = 'Encrypted removable media on macOS only.';
+    }
+    if (['vendorId','productId'].includes(tag)) hint = 'Use four hexadecimal digits, including leading zeros.';
+    if (tag.startsWith('media')) hint = 'SD cards only. Requires Defender 101.26021 or later.';
+    if (tag === 'groupId') {
+      const end = group ? policy.groups.indexOf(group) : policy.groups.length;
+      const available = policy.groups.slice(0,end);
+      control = input('val','Referenced group ID',original,'required list="availableGroups"') +
+        `<datalist id="availableGroups">${available.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('')}</datalist>`;
+      hint = 'Choose or paste the ID of an earlier group in the policy.';
+    }
+    $('#condition').innerHTML = control + (hint ? `<small class="compat">${icon('info')}${hint}</small>` : '');
+  };
+  $('#property').onchange = update;
+  update();
+}
+function readMacClause() {
+  const tag = field('property');
+  let v = field('val');
+  if (tag === 'mediaSerialNumber' && /^-?\d+$/.test(v)) v = Number(v);
+  if (tag === 'groupId') v = macId(v);
+  checkMacClause(tag,v);
+  return {$type:tag,value:v};
+}
+
+function macConditions(group) {
+  const q = group.query;
+  const nested = !q.clauses || q.clauses.some(c => c.clauses || c.query);
+  const sdCard = macLeaves(q).some(c => c.$type.startsWith('media'));
+  return `<div class="section table-title"><h2>Conditions <span class="count">${macMatch[q.$type] || 'Not'}</span></h2>
+    ${nested ? button('xml','code','Edit in JSON') : button('add-row','plus','Add condition')}</div>` +
+    (sdCard ? `<small class="compat">${icon('info')}SD card conditions require Defender 101.26021 or later. The published schema may flag these fields.</small>` : '') +
+    (nested ? `<pre class="mono query">${escapeHtml(JSON.stringify(q,null,2))}</pre>` :
+    `<div class="table-wrap"><table><thead><tr><th>Property</th><th>Value</th><th></th></tr></thead><tbody>
+    ${q.clauses.map((c,i) => `<tr data-row="${i}"><td>${macProperties[c.$type]}</td>
+      <td class="break">${escapeHtml(c.$type === 'primaryId' ? macFamilies[c.value] :
+        c.$type === 'groupId' ? findGroup(c.value)?.name || c.value : c.value)}</td>
+      <td>${button('edit-row','edit','Edit condition ' + (i+1),'icon')}</td></tr>`).join('')}
+    </tbody></table></div>`);
+}
+
+function editMacClause(index) {
+  const list = current().query.clauses, c = list[index];
+  modal(c ? 'Edit condition' : 'Add condition',macClauseFields(c),() => {
+    const next = readMacClause();
+    if (c) Object.assign(c,next);
+    else list.push(next);
+    change();
+  });
+  bindMacClause(c, current());
+  if (list.length > 1) deleteRow(c,'condition',() => list.splice(index,1));
+}
+
+function macText(v) {
+  const text = v.replaceAll('_',' ');
+  return escapeHtml(text.charAt(0).toUpperCase()+text.slice(1));
+}
+
+function macEntryRow(e,i) {
+  const f = e.enforcement, action = macActions[f.$type];
+  const inactive = e.$type !== 'generic' && !macEnabled(e.$type);
+  const review = f.options?.some(v => !macOptions[f.$type].includes(v));
+  return `<tr data-row="${i}"><td><span class="badge ${action}">${icon(actionIcons[action])}${actionNames[action]}</span></td>
+    <td>${macDevices[e.$type]}${inactive ? '<small class="AuditDenied">Protection off</small>' : ''}</td>
+    <td>${e.access.map(macText).join(', ')}</td><td>${f.options?.map(macText).join(', ') || 'Default'}
+      ${review ? '<small class="AuditDenied">Review unsupported options</small>' : ''}</td>
+    <td>${button('edit-row','edit','Edit entry ' + (i+1),'icon')}</td></tr>`;
+}
+
+function editMacEntry(index) {
+  const rule = current(), entry = rule.entries[index], enforcement = entry?.enforcement;
+  const primary = rule.includeGroups?.flatMap(id => {
+    const g = findGroup(id);
+    return g ? macLeaves(g.query).filter(c => c.$type === 'primaryId').map(c => c.value) : [];
+  }) || [];
+  const inferred = Object.keys(macDevices).find(k => macDevices[k] === macFamilies[primary[0]]);
+  const checked = selector => [...document.querySelectorAll(selector + ' input:checked')].map(el => el.value);
+  const boxes = (values,on) => values.map(v => `<label><input type="checkbox" value="${v}" ${on.includes(v) ? 'checked' : ''}>${macText(v)}</label>`).join('');
+  modal(entry ? 'Edit entry' : 'Add entry',
+    `<div class="pair">${select('family','Device type',Object.keys(macDevices),entry?.$type || inferred,macDevices)}
+     ${select('action','Action',Object.keys(macActions),enforcement?.$type || 'allow',
+       {allow:'Allow',deny:'Deny',auditAllow:'Audit allowed',auditDeny:'Audit denied'})}</div>
+     <div id="activation" class="mac-options"></div>
+     <fieldset><legend>Access</legend><div class="mac-options" id="operations"></div></fieldset>
+     <fieldset><legend>Options</legend><div class="mac-options" id="flags"></div></fieldset>` +
+     (entry && !entry.id ? input('uid','Entry ID (optional)','','class="mono"') : macIdentity(entry,'Entry')), () => {
+      const id = field('uid') ? macUnique(entry) : undefined;
+      const type = field('family'), action = field('action');
+      const access = checked('#operations'), options = checked('#flags');
+      if (!access.length) throw Error('Select at least one operation.');
+      if (action.startsWith('audit') && !options.length) throw Error('Select an audit option.');
+      const next = entry || {enforcement:{}};
+      if (id) next.id = id;
+      next.$type = type;
+      next.access = access;
+      next.enforcement.$type = action;
+      if (options.length || next.enforcement.options) next.enforcement.options = options;
+      if (!entry) rule.entries.push(next);
+      if ($('#enableType')?.checked) ((policy.settings.features ??= {})[macFeature(type)] ??= {}).disable = false;
+      change();
+    });
+  const updateAccess = () => {
+    const type = field('family');
+    $('#operations').innerHTML = boxes(macAccess[type],type === entry?.$type ? entry.access : []);
+    $('#activation').hidden = macEnabled(type);
+    $('#activation').innerHTML = macEnabled(type) ? '' :
+      `<label><input id="enableType" type="checkbox" ${!entry && !policy.settings.features?.[macFeature(type)] ? 'checked' : ''}>Enable ${macDevices[type].toLowerCase()} protection in policy settings</label>`;
+  };
+  const updateOptions = () => {
+    const action = field('action');
+    const chosen = action === enforcement?.$type ? enforcement.options || [] : action.startsWith('audit') ? ['send_event'] : [];
+    const unsupported = chosen.filter(v => !macOptions[action].includes(v));
+    const suggested = chosen.map(v => action === 'auditDeny' && v === 'send_notification' ? 'show_notification' : v);
+    $('#flags').innerHTML = boxes(macOptions[action],suggested) +
+      (unsupported.length ? `<small class="AuditDenied">Saving replaces unsupported options (${escapeHtml(unsupported.join(', '))}) with the selected values.</small>` : '') +
+      (action === 'auditDeny' ? '<small>Audits denied access. Add a matching Deny entry to block access.</small>' : '');
+  };
+  $('#family').onchange = updateAccess;
+  $('#action').onchange = updateOptions;
+  updateAccess();
+  updateOptions();
+  deleteRow(entry,'entry',() => rule.entries.splice(index,1));
+}
+</script>
+
+<script>
 const $ = selector => document.querySelector(selector);
 const escapeHtml = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const labelOf = el => value(el, 'Name') || idOf(el) || 'Unnamed';
+const labelOf = el => (mac ? el.name : value(el, 'Name')) || idOf(el) || 'Unnamed';
 const plural = (n, term) => n + ' ' + term + (n === 1 ? '' : 's');
 const entryCount = n => n + (n === 1 ? ' entry' : ' entries');
 const button = (action, glyph, label, style = 'link') =>
   `<button type="button" class="${style}" data-action="${action}" title="${label}" aria-label="${label}">${icon(glyph)}${style === 'icon' ? '' : label}</button>`;
 
+let mac = false;
 let policy = {};
 let view = 'rules';
 let selected = {};
@@ -1105,7 +1634,7 @@ const current = () => selected[view];
 const isRule = () => view === 'rules';
 const fileName = kind => types[kind].root + '.xml';
 const listNames = ['IncludedIdList', 'ExcludedIdList'];
-const entries = rule => children(rule, 'Entry');
+const entries = rule => mac ? rule.entries : children(rule, 'Entry');
 const descriptorList = group => children(child(group, 'DescriptorIdList'));
 
 function reset(sample) {
@@ -1119,7 +1648,8 @@ function reset(sample) {
   switchTo('rules');
 }
 
-function switchTo(kind, item) {
+function switchTo(kind, item, keepGuide = false) {
+  if (!keepGuide) troubleshooting = false;
   view = kind;
   if (item) selected[view] = item;
   $('#filter').value = '';
@@ -1127,6 +1657,7 @@ function switchTo(kind, item) {
 }
 
 function deviceIcon(node) {
+  if (mac) return node.entries ? 'shield' : 'devices';
   const subject = node.tagName === 'PolicyRule' ? findGroup(refs(node, listNames[0])[0] || '') || node : node;
   const text = labelOf(subject) + ' ' + value(child(subject, 'DescriptorIdList'), 'PrimaryId');
   if (/print/i.test(text)) return 'printer';
@@ -1141,6 +1672,7 @@ function renderList() {
   $('#list').innerHTML = items(view).map((el, i) => {
     if (!(labelOf(el) + ' ' + idOf(el)).toLowerCase().includes(query)) return '';
     const info = isRule() ? entryCount(entries(el).length) + ' · ' + plural(listNames.flatMap(k => refs(el,k)).length, 'group') :
+      mac ? plural(macLeaves(el.query).length, 'condition') :
       (el.getAttribute('Type') || 'Device') === 'Device' ? plural(descriptorList(el).length, 'descriptor') : escapeHtml(el.getAttribute('Type'));
     const glyph = deviceIcon(el);
     return `<button class="item" data-index="${i}" aria-current="${current() === el}">
@@ -1150,10 +1682,12 @@ function renderList() {
 }
 
 function render() {
+  renderTroubleshooting();
   for (const kind of Object.keys(types)) {
-    $('#' + kind).setAttribute('aria-pressed', kind === view);
+    $('#' + kind).setAttribute('aria-pressed', !troubleshooting && kind === view);
     $('#' + kind + ' .count').textContent = items(kind).length;
   }
+  if (troubleshooting) return;
   const label = types[view].label;
   $('#listTitle').textContent = isRule() ? 'Rules' : 'Groups';
   $('#filter').placeholder = 'Search ' + label + 's';
@@ -1162,16 +1696,16 @@ function render() {
   if (!items(view).includes(current())) selected[view] = items(view)[0];
   renderList();
   const el = current();
-  const xml = button('xml', 'code', 'View XML', 'outline');
+  const source = button('xml', 'code', mac ? 'View JSON' : 'View XML', 'outline');
   if (!el) {
     $('#detail').innerHTML = `<div class="empty-state">${icon(isRule() ? 'shield' : 'devices')}
-      <h2>No ${label}s</h2>${button('create', 'plus', 'New ' + label, 'primary')}${xml}</div>`;
+      <h2>No ${label}s</h2>${button('create', 'plus', 'New ' + label, 'primary')}${source}</div>`;
     return;
   }
   $('#detail').innerHTML = `<div class="detail-head">
       <div class="identity"><h1>${escapeHtml(labelOf(el))}</h1>
       <div class="id"><span>${escapeHtml(idOf(el))}</span>${button('copy','copy','Copy ID','icon')}</div></div>
-      <div class="actions">${xml}${button('edit','edit','Edit ' + label,'icon')}${button('delete','trash','Delete ' + label,'icon')}</div>
+      <div class="actions">${source}${button('edit','edit','Edit ' + label,'icon')}${button('delete','trash','Delete ' + label,'icon')}</div>
     </div>${isRule() ? ruleBody(el) : groupBody(el)}`;
 }
 
@@ -1208,30 +1742,33 @@ function entryRow(entry, i) {
 
 function ruleBody(rule) {
   const rows = entries(rule);
-  const lists = listNames.map(tag => children(child(rule, tag)));
-  const inline = lists.some(list => list.some(el => el.tagName !== 'GroupId'));
+  const lists = listNames.map(tag => mac ? refs(rule, tag) : children(child(rule, tag)));
+  const inline = !mac && lists.some(list => list.some(el => el.tagName !== 'GroupId'));
   return `<div class="assign">
     <div class="section"><h2>Group assignments</h2>${inline ? button('xml','code','Edit in XML') : button('assign','edit','Edit groups')}</div>
     ${lists[0].length ? '' : scopeWarning}
     ${lists.map((list,i) => `<div class="assignment"><span>${i ? 'Excluded' : 'Included'}</span>
-      <div>${list.map(el => el.tagName === 'GroupId' ? groupChip(el.textContent.trim()) :
+      <div>${list.map(el => mac ? groupChip(el) : el.tagName === 'GroupId' ? groupChip(el.textContent.trim()) :
         `<span class="chip">${escapeHtml(el.tagName)} · ${escapeHtml(el.textContent.trim())}</span>`).join('') || 'None'}</div></div>`).join('')}
     </div>
     <div class="section table-title"><h2>Access entries <span class="count">${rows.length}</span></h2>${button('add-row','plus','Add entry')}</div>
-    <div class="table-wrap"><table><thead><tr><th>Action</th><th>Access</th><th>Mask</th><th>Applies to</th><th>Options</th><th></th></tr></thead>
-    <tbody>${rows.map(entryRow).join('')}</tbody></table></div>${rows.length ? '' : '<p class="empty">No access entries</p>'}`;
+    <div class="table-wrap"><table><thead><tr><th>Action</th>${mac ? '<th>Device</th><th>Access</th>' : '<th>Access</th><th>Mask</th><th>Applies to</th>'}<th>Options</th><th></th></tr></thead>
+    <tbody>${rows.map(mac ? macEntryRow : entryRow).join('')}</tbody></table></div>${rows.length ? '' : '<p class="empty">No access entries</p>'}`;
 }
 
 function groupBody(g) {
-  const linked = items('rules').filter(r => [...r.getElementsByTagName('GroupId')].some(n => same(n.textContent,idOf(g))));
-  const device = (g.getAttribute('Type') || 'Device') === 'Device';
+  const linked = items('rules').filter(r => mac ? listNames.some(k => refs(r,k).some(id => same(id,g.id))) :
+    [...r.getElementsByTagName('GroupId')].some(n => same(n.textContent,idOf(g))));
+  const type = mac ? 'Device' : g.getAttribute('Type') || 'Device';
+  const device = type === 'Device';
   return `<div class="assign"><div class="section"><h2>Assigned rules</h2></div>
     <div class="chips">${linked.map(r => `<button class="chip" data-rule="${items('rules').indexOf(r)}">${icon('shield')}${escapeHtml(labelOf(r))}</button>`).join('') || 'None'}</div></div>
-    ${device ? `<div class="section table-title"><h2>Descriptors <span class="count">${escapeHtml(value(g,'MatchType'))}</span></h2>${button('add-row','plus','Add descriptor')}</div>
+    ${mac ? macConditions(g) : device ? `<div class="section table-title"><h2>Descriptors <span class="count">${escapeHtml(value(g,'MatchType'))}</span></h2>${button('add-row','plus','Add descriptor')}</div>
     <div class="table-wrap"><table><thead><tr><th>Property</th><th>Value</th><th></th></tr></thead><tbody>
-    ${descriptorList(g).map((d,i) => `<tr data-row="${i}"><td>${escapeHtml(d.tagName)}</td><td class="break">${escapeHtml(d.textContent)}</td>
+    ${descriptorList(g).map((d,i) => `<tr data-row="${i}"><td>${escapeHtml(d.tagName)}</td><td class="break">${escapeHtml(d.textContent)}
+    <small>${descriptorSupport(d.tagName, d.textContent.trim())}</small></td>
     <td>${button('edit-row','edit','Edit descriptor ' + (i+1),'icon')}</td></tr>`).join('')}
-    </tbody></table></div>` : `<p class="empty">Edit this ${escapeHtml(g.getAttribute('Type'))} group in View XML.</p>`}`;
+    </tbody></table></div>` : `${advancedGroupNote(type)}<p class="empty">Edit this ${escapeHtml(type)} group in View XML.</p>`}`;
 }
 
 let timer;
@@ -1256,12 +1793,7 @@ function replacePolicy(sample) {
 function download(kind) {
   try {
     checkDownload(kind);
-    const url = URL.createObjectURL(new Blob([exportXml(policy[kind])], {type:'application/xml'}));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName(kind);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    saveFile(fileName(kind),exportXml(policy[kind]),'application/xml');
     dirty.delete(kind);
   } catch (e) {
     modal('Check ' + fileName(kind), escapeHtml(e.message), () => switchTo(kind), 'View ' + types[kind].label + 's');
@@ -1313,16 +1845,77 @@ function importFiles(files) {
   } else apply();
 }
 
+function saveFile(name,content,type) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Each platform keeps its own draft and unsaved changes while the page is open.
+const drafts = {};
+function switchPlatform(next) {
+  if (next === mac) return;
+  drafts[mac] = {policy,selected,view,pristineSample,dirty,notice:$('#migration').hidden};
+  mac = next;
+  const draft = drafts[mac];
+  if (draft) ({policy,selected,view,pristineSample,dirty} = draft);
+  else {
+    policy = macSample(0);
+    selected = {};
+    view = 'rules';
+    pristineSample = true;
+    dirty = new Set();
+  }
+  $('#migration').hidden = mac || draft?.notice !== false;
+  $('#import').innerHTML = icon('upload') + (mac ? 'Import JSON' : 'Import XML');
+  $('#downloadMac').hidden = $('#macSettings').hidden = !mac;
+  $('#windowsDownloads').hidden = mac;
+  $('.docs').href = 'https://learn.microsoft.com/defender-endpoint/' +
+    (mac ? 'mac-device-control-overview' : 'device-control-policies');
+  renderSamples();
+  switchTo(view, null, true);
+}
+$('#platform').value = 'windows';
+$('#platform').onchange = () => switchPlatform(field('platform') === 'mac');
+$('#macSettings').onclick = editMacSettings;
+$('#downloadMac').onclick = () => {
+  try {
+    checkMac(policy,true);
+    saveFile(macFileName,macSource(),'application/json');
+    dirty.clear();
+  } catch (e) {
+    modal('Check macOS policy',escapeHtml(e.message),() => {},'Close');
+  }
+};
+$('#macFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    const next = JSON.parse(text);
+    checkMac(next);
+    if (mac) replaceMac(next,'Import JSON');
+  } catch (err) {
+    modal('Import failed',escapeHtml(err.message),() => $('#macFile').click(),'Choose file');
+  }
+};
 $('#files').onchange = async e => {
   const files = [...e.target.files];
   e.target.value = '';
   if (!files.length) return;
-  try { importFiles(await Promise.all(files.map(readFile))); }
+  try {
+    const incoming = await Promise.all(files.map(readFile));
+    if (!mac) importFiles(incoming);
+  }
   catch (err) { modal('Import failed', escapeHtml(err.message), () => $('#files').click(), 'Choose files'); }
 };
 $('#migration button').onclick = () => $('#migration').hidden = true;
-$('#import').onclick = () => $('#files').click();
-$('#blank').onclick = () => replacePolicy();
+$('#import').onclick = () => $(mac ? '#macFile' : '#files').click();
+$('#blank').onclick = () => mac ? replaceMac({groups:[],rules:[],settings:{}},'New policy') : replacePolicy();
 $('#theme').onclick = e => {
   const dark = document.body.classList.toggle('dark');
   const btn = e.currentTarget;
@@ -1348,12 +1941,13 @@ $('#detail').onclick = e => {
   const row = e.target.closest('[data-row]');
   if (row || btn?.dataset.action === 'add-row') {
     const index = row?.dataset.row;
+    if (mac) return isRule() ? editMacEntry(index) : editMacClause(index);
     if (isRule()) editEntry(entries(current())[index]);
     else editDescriptor(descriptorList(current())[index]);
     return;
   }
   switch (btn?.dataset.action) {
-    case 'xml': editXml(); break;
+    case 'xml': mac ? editMacJson() : editXml(); break;
     case 'create': editItem(); break;
     case 'edit': editItem(current()); break;
     case 'delete': removeItem(); break;
@@ -1363,14 +1957,20 @@ $('#detail').onclick = e => {
 };
 
 $('#downloads').innerHTML = Object.keys(types).map(k => button(k, 'code', fileName(k), 'plain')).join('');
-$('#samples').innerHTML = samples.map((s,i) => button(i, ['devices','usb','printer'][i], s.name, 'plain')).join('');
+function renderSamples() {
+  $('#samples').innerHTML = (mac ? macSamples : samples.map(s => s.name))
+    .map((name,i) => button(i, (mac ? ['usb','audit','devices'] : ['devices','usb','printer'])[i],name,'plain')).join('');
+}
+renderSamples();
 $('#downloads').onclick = e => {
   const btn = e.target.closest('button');
   if (btn) download(btn.dataset.action);
 };
 $('#samples').onclick = e => {
   const btn = e.target.closest('button');
-  if (btn) replacePolicy(samples[btn.dataset.action]);
+  if (!btn) return;
+  if (mac) replaceMac(macSample(Number(btn.dataset.action)),'Load sample',true);
+  else replacePolicy(samples[btn.dataset.action]);
 };
 function closeMenus() {
   document.querySelectorAll('[data-menu]').forEach(btn => {
@@ -1389,8 +1989,393 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
 window.addEventListener('beforeunload', e => {
-  if (dirty.size) { e.preventDefault(); e.returnValue = true; }
+  if (dirty.size || drafts[!mac]?.dirty.size) { e.preventDefault(); e.returnValue = true; }
 });
+</script>
+<script>
+// Static examples never interpolate values from imported policies.
+const mpTool = String.raw`$platform = Join-Path $env:ProgramData 'Microsoft\Windows Defender\Platform'
+$mp = Join-Path $platform 'CurrentVersion\MpCmdRun.exe'
+if (!(Test-Path -LiteralPath $mp -PathType Leaf)) {
+    $mp = Get-ChildItem -Path "$platform\*\MpCmdRun.exe" |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+}
+if (!$mp) { throw 'Cannot find MpCmdRun.exe.' }`;
+
+function snippet(title, command, note = '') {
+  return `<div class="snippet"><div class="section"><b>${escapeHtml(title)}</b>
+    <button class="link" type="button" aria-label="Copy ${escapeHtml(title)}">${icon('copy')}<span aria-live="polite">Copy</span></button>
+    </div><pre class="mono" tabindex="0">${escapeHtml(command)}</pre>${note ? `<small>${escapeHtml(note)}</small>` : ''}</div>`;
+}
+
+function guideSections() {
+  const docs = (url,name) => `<a href="https://learn.microsoft.com/en-us/${url}" target="_blank" rel="noopener">${name} ↗</a>`;
+  const learn = (page,name) => docs('defender-endpoint/' + page,name);
+  const admin = 'PowerShell · Administrator';
+  const windows = [
+    ['Device Control status','shield',`
+      <p>Run this check on the affected computer. Compare the result with a computer that works.</p>
+      ${snippet(admin,`Get-MpComputerStatus |
+    Select-Object AMProductVersion, AMEngineVersion,
+        DeviceControlState, DeviceControlDefaultEnforcement,
+        DeviceControlPoliciesLastUpdated`,
+      'AMProductVersion identifies the Defender platform. AMEngineVersion identifies the engine. Record both versions.')}
+      <ol><li>Check that DeviceControlState shows Enabled.</li>
+      <li>Compare the default action with the intended policy.</li>
+      <li>Compare the last policy update with the deployment time. Check the log for the last successful policy load.</li></ol>
+      ${learn('device-control-faq','Device Control FAQ')}`],
+    ['Validate both XML files','code',`
+      <p>Open PowerShell as an administrator in the folder that contains both files. Change the file names if necessary.</p>
+      ${snippet('XML validation · ' + admin,mpTool + String.raw`
+$groups = (Get-Item -LiteralPath '.\PolicyGroups.xml' -ErrorAction Stop).FullName
+$rules = (Get-Item -LiteralPath '.\PolicyRules.xml' -ErrorAction Stop).FullName
+& $mp -DeviceControl -TestPolicyXml $groups -Groups
+& $mp -DeviceControl -TestPolicyXml $rules -Rules`,
+      'Check for “Groups verified with success” and “Rules verified with success”. Check that the group dependency test shows no loop.')}
+      <p>If a check fails, inspect the XML root, IDs and encoding. Use PolicyGroups and PolicyRules as the roots.</p>
+      <p>Defender can accept both XML files and still fail to load the policy. Check MPDeviceControl for the active package.</p>
+      ${learn('device-control-configure#validate-device-control-xml-files-with-mpcmdrun','Microsoft XML checks')}`],
+    ['Effective configuration','settings',String.raw`
+      <p>Compare the policy source with the status on the computer. Group Policy and Intune can use different delivery methods.</p>
+      ${snippet('Group Policy · ' + admin,String.raw`$base = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
+$dc = "$base\Device Control"
+Get-ItemProperty -LiteralPath "$base\Features" -Name DeviceControlEnabled |
+    Select-Object DeviceControlEnabled
+Get-ItemProperty -LiteralPath $dc |
+    Select-Object DefaultEnforcement, SecuredDevicesConfiguration
+Get-ItemProperty -LiteralPath "$dc\Policy Groups" | Select-Object PolicyGroups
+Get-ItemProperty -LiteralPath "$dc\Policy Rules" | Select-Object PolicyRules
+gpresult.exe /Scope Computer /R`,
+      'Check the applied Group Policy objects and both file paths. A missing registry key can mean that another source manages the setting.')}
+      <dl><dt>DefaultEnforcement</dt><dd>1 allows access. 2 denies access. This action applies when no rule decides the request.</dd>
+      <dt>SecuredDevicesConfiguration</dt><dd>Check the device families between the pipe characters. If you omit the list, all supported families are in scope.</dd>
+      <dt>Intune</dt><dd>Open Endpoint security → Attack surface reduction. Select the policy. Check the device status, assignments and reusable settings.</dd>
+      <dt>MDM</dt><dd>Check the Admin log for DeviceManagement-Enterprise-Diagnostics-Provider. Search for <code>./Device/Vendor/MSFT/Defender/Configuration/DeviceControl/</code> and the group or rule ID.</dd></dl>
+      ${learn('device-control-configure','Policy configuration')}${docs('windows/client-management/mdm/defender-csp','Defender CSP')}`],
+    ['Log files and Event Viewer','folder',String.raw`
+      <p>Record the time and time zone of the failed operation. Compare the same time interval in each log.</p>
+      <p>Check <code>%ProgramData%\Microsoft\Windows Defender\Support</code>. If a log is missing, check the extracted support archive. Log names can vary by version.</p>
+      <dl><dt>MPDeviceControl-*.log</dt><dd>Find the last successful policy load. Check the next refresh for a failure or a fallback.</dd>
+      <dt>MPDlpLog-*.log</dt><dd>Compare print activity with the Device Control decision. A Data Loss Prevention (DLP) event alone does not identify the cause.</dd>
+      <dt>MPLog-*.log</dt><dd>Compare platform and engine changes with the first failure.</dd></dl>
+      ${snippet('Search Defender logs · ' + admin,String.raw`$folder = Join-Path $env:ProgramData 'Microsoft\Windows Defender\Support'
+Get-ChildItem -LiteralPath $folder -File -Recurse |
+    Where-Object Name -Match '^(MPDeviceControl|MPDlpLog|MPLog)-.*\.log$' |
+    Select-String -Pattern 'CPolicyPackage|GetConfigPolicies|RefreshPolicyPackageConfiguration|0x80070057|0x80070490|print|engine version|platform version' |
+    Select-Object -Last 60 Path, LineNumber, Line |
+    Format-List`,
+      'For an extracted archive, replace $folder with the extraction path. The command shows the last 60 matches in file order.')}
+      <p>In Event Viewer, open Applications and Services Logs → Microsoft → Windows. Check these channels.</p>
+      <dl><dt>Windows Defender → Operational</dt><dd>Check changes to Defender settings and errors.</dd>
+      <dt>PrintService → Operational</dt><dd>Compare print job times with the printer queue.</dd>
+      <dt>GroupPolicy → Operational</dt><dd>Check when Windows processed the computer policy.</dd>
+      <dt>DeviceManagement-Enterprise-Diagnostics-Provider → Admin</dt><dd>Check policy delivery errors from the management service.</dd></dl>
+      ${snippet('Recent events · ' + admin,String.raw`$channels = @(
+    'Microsoft-Windows-Windows Defender/Operational'
+    'Microsoft-Windows-PrintService/Operational'
+    'Microsoft-Windows-GroupPolicy/Operational'
+    'Microsoft-Windows-DeviceManagement-Enterprise-Diagnostics-Provider/Admin'
+)
+foreach ($channel in $channels) {
+    $log = Get-WinEvent -ListLog $channel -ErrorAction SilentlyContinue
+    if (!$log -or !$log.IsEnabled) {
+        Write-Warning "Unavailable or disabled: $channel"
+        continue
+    }
+    Get-WinEvent -FilterHashtable @{
+        LogName = $channel
+        StartTime = (Get-Date).AddHours(-24)
+    } -MaxEvents 20 | Select-Object TimeCreated, LogName, Id, LevelDisplayName, Message
+}`,'Check the latest 20 events per channel. A disabled channel cannot confirm whether an operation succeeded.')}
+      ${docs('powershell/module/microsoft.powershell.diagnostics/get-winevent','Get-WinEvent')}`],
+    ['Policy errors and fallback','info',`
+      <p>Check the sequence in MPDeviceControl. The following messages come from a printing investigation. Other versions can use different messages.</p>
+      <dl><dt>GetConfigPolicies(0)</dt><dd>Defender retrieved the configuration. Check whether Defender built the policy package.</dd>
+      <dt>CPolicyPackage constructed … This is the effective package</dt><dd>Defender selected a package. Check its time against the last policy change.</dd>
+      <dt>Failed to construct CPolicyPackage … 0x80070057</dt><dd>Windows reports an invalid parameter. This code does not identify a specific XML element. Check both XML files.</dd>
+      <dt>Last known valid package … 0x80070490</dt><dd>Windows could not find an element. If this follows a construction failure, the fallback may also have failed.</dd></dl>
+      <p>If both attempts fail, check whether Defender still applies the exception. Default Deny can block access without a matching allow rule.</p>
+      <p>Compare the same files on two computers. An update near the first failure does not prove that the update caused it.</p>
+      ${docs('windows/win32/debug/system-error-codes--0-499-','Error 87')}${docs('windows/win32/debug/system-error-codes--1000-1299-','Error 1168')}`],
+    ['Printer access','printer',`
+      ${snippet('Printer queues · PowerShell',`Get-Service -Name Spooler
+Get-Printer | Format-List Name, Type, PortName, DriverName, PrinterStatus`,
+      'Check that the Spooler service runs. Identify the affected queue and port. The queue type alone does not determine the Defender connection type.')}
+      <ol><li>Check that the policy includes PrinterDevices. Compare the connection type with PrinterConnectionId.</li>
+      <li>Check the group logic. MatchAny with PrinterDevices can include every printer. MatchAll requires every condition.</li>
+      <li>Check the Print permission (64) and the user scope. An audit entry alone does not allow printing.</li>
+      <li>Compare PrintService events with MPDlpLog and MPDeviceControl at the time of the failure.</li></ol>
+      ${learn('device-control-policies','Printer properties and access')}`],
+    ['USB and removable media','usb',`
+      ${snippet('Connected devices · PowerShell',String.raw`Get-PnpDevice -PresentOnly |
+    Where-Object {
+        $_.Class -in 'DiskDrive','CDROM','WPD' -or
+        $_.InstanceId -match '^USB(STOR)?\\'
+    } | Format-List Status, Class, FriendlyName, InstanceId`,
+      'A single device can have several interfaces. Check each matching instance. Compare the vendor ID, product ID and serial number with the group.')}
+      <ol><li>Check the included groups and exclusions. One exclusion removes the device from the rule.</li>
+      <li>Compare the disk permissions (1, 2, 4) and file permissions (8, 16, 32) with the failed operation.</li>
+      <li>Check the user SID and computer SID. Check the default action if no entry matches.</li></ol>
+      ${learn('device-control-policies','Device identifiers and permissions')}`]
+  ];
+  const apple = ['macOS diagnostics','devices',`
+    <p>Open Terminal on the Mac. Use the actual path of the downloaded JSON file.</p>
+    ${snippet('Validate JSON · Terminal','mdatp device-control policy validate --path "$HOME/Downloads/device-control-policy.json"',
+    'Resolve the reported errors before deployment. Validation does not apply the policy.')}
+    ${snippet('Device Control status · Terminal',`mdatp health --details device_control
+mdatp device-control policy preferences list
+mdatp device-control policy groups list
+mdatp device-control policy rules list`,
+    'Compare the active settings, group IDs and rule IDs with the JSON file. Check the assigned Intune or Jamf profile if they differ.')}
+    <ol><li>Check for v2_state = enabled and v2_sensor_connection = created_ok.</li>
+    <li>Check Full Disk Access. Look for <code>v2_full_disk_access = approved</code>.</li>
+    <li>Check that disable is false for the required device type. Check defaultEnforcement if no rule matches.</li></ol>
+    <p>For installation errors, check <code>/Library/Logs/Microsoft/mdatp/install.log</code>. For runtime errors, use the diagnostic archive in Collect diagnostics.</p>
+    ${learn('mac-device-control-configure','Check macOS policies')}${learn('mac-resources','macOS commands')}`];
+  const hunting = ['Advanced hunting','search',`
+    <p>In Microsoft Defender XDR, open Hunting → Advanced hunting. Run the summary first. Check the access and verdict values for your devices.</p>
+    <p>The queries cover the last 24 hours. Each detail query shows up to 200 events. Review the filters if field values differ.</p>
+    ${snippet('Policy events · KQL',`DeviceEvents
+| where Timestamp > ago(24h)
+| where ActionType == "RemovableStoragePolicyTriggered"
+| extend p = parse_json(AdditionalFields)
+| extend Access = tostring(p.RemovableStorageAccess),
+    Verdict = tostring(p.RemovableStoragePolicyVerdict),
+    Media = tostring(p.MediaName)
+| summarize Events = count(), LastSeen = max(Timestamp)
+    by DeviceName, Access, Verdict
+| order by LastSeen desc`,'The same event type covers printers and removable media. Check the audit settings if the event is missing.')}
+    ${snippet('Blocked access · KQL',`DeviceEvents
+| where Timestamp > ago(24h)
+| where ActionType == "RemovableStoragePolicyTriggered"
+| extend p = parse_json(AdditionalFields)
+| extend Access = tostring(p.RemovableStorageAccess),
+    Verdict = tostring(p.RemovableStoragePolicyVerdict),
+    Media = tostring(p.MediaName)
+| where Verdict in~ ("Deny", "Denied", "Block", "Blocked")
+| project Timestamp, DeviceName, Media, Access, Verdict,
+    InitiatingProcessAccountName, Policy = tostring(p.RemovableStoragePolicy)
+| top 200 by Timestamp desc`,'Compare the account and policy with the intended rule.')}
+    ${snippet('Printer events · KQL',`DeviceEvents
+| where Timestamp > ago(24h)
+| where ActionType == "RemovableStoragePolicyTriggered"
+| extend p = parse_json(AdditionalFields)
+| where tostring(p.RemovableStorageAccess) startswith "print" or tostring(p.ClassName) startswith "Print"
+| extend Access = tostring(p.RemovableStorageAccess),
+    Verdict = tostring(p.RemovableStoragePolicyVerdict),
+    Media = tostring(p.MediaName)
+| project Timestamp, DeviceName, Media, Access, Verdict,
+    InitiatingProcessAccountName, InitiatingProcessFileName
+| top 200 by Timestamp desc`,'The filter uses the access and device class fields. Compare the time with the print job.')}
+    ${snippet('USB events · KQL',`DeviceEvents
+| where Timestamp > ago(24h)
+| where ActionType == "RemovableStoragePolicyTriggered"
+| extend p = parse_json(AdditionalFields)
+| extend Access = tostring(p.RemovableStorageAccess),
+    Verdict = tostring(p.RemovableStoragePolicyVerdict),
+    Media = tostring(p.MediaName)
+| where tostring(p.BusType) =~ "USB" or tostring(p.DeviceInstanceId) startswith "USB"
+| project Timestamp, DeviceName, Media, Access, Verdict,
+    Vendor = tostring(p.VendorId), Product = tostring(p.ProductId),
+    Serial = tostring(p.SerialNumber), Instance = tostring(p.DeviceInstanceId)
+| top 200 by Timestamp desc`,'Compare the device instance and serial number with the group conditions.')}
+    <p>Advanced hunting limits these events to 300 per device per day. Check the Device Control report for more events.</p>
+    ${learn('device-control-report','Device Control report')}`];
+  const collect = ['Collect diagnostics','download',String.raw`
+    <p><b>These commands create files.</b> Use them only when you need diagnostics. The archives can contain user names, device IDs and file paths.</p>
+    <p>Check the archive before you share it. Include the failure time, time zone and Defender version in your report.</p>
+    ${snippet('Defender support archive · ' + admin,mpTool + `\n& $mp -GetFiles`,
+      'The command creates MpSupportFiles.cab in the Defender Support folder. Save any previous archive first.')}
+    <p><code>%ProgramData%\Microsoft\Windows Defender\Support\MpSupportFiles.cab</code></p>
+    ${snippet('MDE Client Analyzer · ' + admin,String.raw`.\MDEClientAnalyzer.cmd`,
+      'Use the extracted Microsoft tool folder. The analyzer also tests network connections to Microsoft services.')}
+    <p>Open MDEClientAnalyzerResult.zip. Check <code>DefenderAV\MpSupportFiles.cab</code> if available. Extract the CAB before you search the logs.</p>
+    ${snippet('macOS archive · Terminal · Administrator','sudo mdatp diagnostic create',
+      'Record the archive path that Terminal shows.')}
+    ${learn('collect-diagnostic-data','Defender archive')}${learn('run-analyzer-windows','Client Analyzer')}${learn('mac-resources','macOS diagnostics')}`];
+  const topics = mac ? [apple,hunting,collect,...windows] : [...windows,hunting,apple,collect];
+  return topics.map(([title,glyph,body],i) => {
+    const platform = title === apple[0] ? 'macOS' : title === hunting[0] ? 'Defender XDR' : title === collect[0] ? 'Both platforms' : 'Windows';
+    return `<details ${i === 0 ? 'open' : ''}><summary>${icon(glyph)}${title}<span class="count">${platform}</span>${icon('down')}</summary>
+      <div class="steps">${body}</div></details>`;
+  }).join('');
+}
+
+// These checks describe the draft. They never alter the policy or prevent a download.
+function inspectPolicy() {
+  const findings = [], groups = items('groups'), rules = items('rules');
+  const groupMap = new Map(), ids = new Map(), decisions = new Map();
+  function note(kind,index,text) {
+    findings.push({kind,index,text});
+  }
+  function record(item,kind,index,part) {
+    const id = idOf(item);
+    try { formatId(id); }
+    catch { return note(kind,index,part + ' needs a valid ID.'); }
+    const previous = ids.get(key(id));
+    if (previous) note(kind,index,part + ' uses the same ID as ' + previous + '. Use a unique ID.');
+    else ids.set(key(id),part + ' in “' + labelOf((kind === 'groups' ? groups : rules)[index]) + '”');
+  }
+  if (!groups.length) note('groups',-1,mac ? 'Add a device group.' : 'Load the groups file to check assignments.');
+  if (!rules.length) note('rules',-1,mac ? 'Add a policy rule.' : 'Load the rules file to check access.');
+  groups.forEach((g,i) => {
+    record(g,'groups',i,'Group');
+    groupMap.set(key(idOf(g)),i);
+  });
+  const targets = groups.map((g,i) => {
+    const warn = msg => note('groups',i,msg);
+    if (!(mac ? g.name : value(g,'Name')).trim()) warn('Enter a group name.');
+    if (mac) {
+      for (const c of macLeaves(g.query)) {
+        if (c.$type !== 'groupId') continue;
+        const pos = groupMap.get(key(c.value));
+        if (pos === undefined) warn('The query refers to a missing group. Check ID ' + c.value + '.');
+        else if (pos === i) warn('This group refers to itself. Select a different group ID.');
+        else if (pos > i) warn('Define the referenced group before this group. Check ID ' + c.value + '.');
+      }
+      const q = g.query;
+      if (!q.clauses) return;
+      const families = q.clauses.filter(c => c.$type === 'primaryId').map(c => macFamilies[c.value]);
+      if (['all','and'].includes(q.$type) && new Set(families).size > 1)
+        warn('This group requires several device families. Check whether you need Match any.');
+      if (families.length === 1 && (q.clauses.length === 1 || ['all','and'].includes(q.$type))) return families[0];
+      return;
+    }
+    if ((g.getAttribute('Type') || 'Device') !== 'Device') return;
+    const match = value(g,'MatchType'), list = descriptorList(g);
+    if (!matchTypes.includes(match)) warn('Select a valid match type.');
+    if (!list.length || list.some(d => !d.textContent.trim() && !d.children.length)) warn('Supply a value for each descriptor.');
+    const primary = list.filter(d => d.tagName === 'PrimaryId').map(d => d.textContent.trim());
+    if (primary.some(id => !primaryIds.includes(id))) warn('Check the device family in PrimaryId.');
+    const printer = primary.includes('PrinterDevices');
+    const storage = primary.some(id => primaryIds.includes(id) && id !== 'PrinterDevices');
+    const connection = list.some(d => d.tagName === 'PrinterConnectionId');
+    const diskOnly = list.find(d => ['BusId','DeviceId','HardwareId','InstancePathId','SerialNumberId','VID','PID','DeviceEncryptionStateId'].includes(d.tagName));
+    if (match === 'MatchAll') {
+      if (new Set(primary).size > 1) warn('This group requires several device families. Check whether you need MatchAny.');
+      if ((printer || connection) && diskOnly) warn(diskOnly.tagName + ' does not apply to printers. Check the MatchAll conditions.');
+      if (storage && connection) warn('PrinterConnectionId applies only to printers. Check the device family.');
+    }
+    if (match === 'MatchAny' && printer && connection)
+      warn('PrinterDevices already includes all printers. The connection type does not limit this MatchAny group.');
+    if (match === 'MatchAny' && ((printer && diskOnly) || (storage && connection)))
+      warn('MatchAny can include both printers and storage devices. Check the intended scope.');
+    if (match === 'MatchAll' || (match === 'MatchAny' && list.every(d => ['PrimaryId','PrinterConnectionId'].includes(d.tagName)))) {
+      if ((printer || connection) && !storage) return 'printer';
+      if (storage && !printer && !connection) return 'storage';
+    }
+  });
+
+  rules.forEach((r,i) => {
+    const warn = msg => note('rules',i,msg);
+    record(r,'rules',i,'Rule');
+    if (!(mac ? r.name : value(r,'Name')).trim()) warn('Enter a rule name.');
+    const lists = listNames.map(tag => refs(r,tag).map(key).sort());
+    const inline = !mac && listNames.some(tag => children(child(r,tag)).some(el => el.tagName !== 'GroupId'));
+    if (!lists[0].length && (mac || !children(child(r,listNames[0])).length))
+      warn('No included groups. Check the rule scope and the default action.');
+    if (inline) warn('This rule contains inline conditions. Check the assignments in View XML.');
+    const assigned = new Set(), scope = new Set();
+    lists.forEach((list,n) => list.forEach(id => {
+      if (assigned.has(id)) warn('The rule repeats an assignment. Check the included and excluded groups for ' + id + '.');
+      assigned.add(id);
+      const pos = groupMap.get(id);
+      if (!guid.test(id)) warn('Correct the group ID in the assignment.');
+      else if (pos === undefined) warn('Group ' + id + ' is missing. Load the group or correct the assignment.');
+      else if (!mac && (groups[pos].getAttribute('Type') || 'Device') !== 'Device')
+        warn('Use a device group for this assignment. Keep advanced conditions in the entry.');
+      if (!n && targets[pos]) scope.add(targets[pos]);
+    }));
+    if (scope.size > 1) warn('The included groups require different device families. The device must match every included group.');
+    const rows = entries(r);
+    if (!rows.length) warn('Add an access entry.');
+    const disabled = new Set();
+    rows.forEach((entry,j) => {
+      const part = 'Entry ' + (j+1);
+      if (!mac || entry.id) record(entry,'rules',i,part);
+      let action, access, condition;
+      if (mac) {
+        const type = entry.$type;
+        action = macActions[entry.enforcement.$type];
+        access = entry.access;
+        condition = type;
+        if (type !== 'generic' && !macEnabled(type) && !disabled.has(type)) {
+          disabled.add(type);
+          warn('Protection for ' + macDevices[type].toLowerCase() + ' is off. Check Policy settings.');
+        }
+        if (type !== 'generic' && scope.size && !scope.has(macDevices[type]))
+          warn(part + ' uses a different device family from the included group.');
+        if (entry.enforcement.options?.some(o => !macOptions[entry.enforcement.$type].includes(o)))
+          warn(part + ' contains an unsupported option. Review the entry before you save it.');
+      } else {
+        action = value(entry,'Type');
+        const mask = Number(value(entry,'AccessMask'));
+        const optionsValue = value(entry,'Options') || '0';
+        if (!Object.hasOwn(options,action) || !Object.hasOwn(options[action],optionsValue))
+          warn(part + ' has an unknown action or option. Check the XML.');
+        if (!Number.isInteger(mask) || mask < 1 || mask > 127) return warn(part + ' needs an access mask from 1 to 127.');
+        if (scope.has('printer') && (mask & 63)) warn(part + ' has disk or file permissions. Printers use Print (64).');
+        if (scope.has('storage') && (mask & 64)) warn(part + ' has Print (64). Check the storage permissions.');
+        access = permissions.filter((p,bit) => mask & (1 << bit));
+        condition = [value(entry,'Sid'),value(entry,'ComputerSid')];
+        if (inline || child(entry,'Parameters')) return;
+      }
+      if (!['Allow','Deny'].includes(action)) return;
+      let conflict;
+      for (const operation of access) {
+        const signature = JSON.stringify([lists,condition,operation]);
+        const previous = decisions.get(signature);
+        if (previous && previous.action !== action) conflict = previous;
+        decisions.set(signature,{action,part,rule:labelOf(r)});
+      }
+      if (conflict) warn(part + ' conflicts with ' + conflict.part + ' in “' + conflict.rule + '”. Check the order of the Allow and Deny entries.');
+    });
+  });
+  return findings;
+}
+
+let troubleshooting = false;
+function renderTroubleshooting() {
+  const findings = inspectPolicy();
+  const badge = $('#trouble .count');
+  badge.hidden = !findings.length;
+  badge.textContent = findings.length;
+  $('#trouble').setAttribute('aria-pressed',troubleshooting);
+  $('#troubleshooting').hidden = !troubleshooting;
+  $('.workspace').hidden = troubleshooting;
+  if (!troubleshooting) return;
+  const guide = $('#guide');
+  if (guide.dataset.platform !== field('platform')) {
+    guide.dataset.platform = field('platform');
+    guide.innerHTML = guideSections();
+    guide.querySelectorAll('.snippet').forEach(bindCopy);
+  }
+  const rules = items('rules'), groups = items('groups');
+  $('#checks').innerHTML = `<div class="section"><h2>Policy checks</h2><span class="count">${mac ? 'macOS' : 'Windows'}</span></div>
+    <small>${plural(rules.length,'rule')} · ${plural(groups.length,'group')}</small>
+    <div class="summary">${icon(findings.length ? 'info' : 'check')}${findings.length ? plural(findings.length,'finding') : 'No issues found in these checks'}</div>
+    <small>The editor checks the loaded policy after each change. Check the actual settings on the device separately.</small>
+    ${findings.map(({kind,index,text}) => {
+      const target = (kind === 'rules' ? rules : groups)[index];
+      return `<div class="finding"><button type="button" class="link" data-kind="${kind}" data-index="${index}">${icon(kind === 'rules' ? 'shield' : 'devices')}
+        ${target ? escapeHtml(labelOf(target)) : kind === 'rules' ? 'Policy rules' : 'Device groups'}${icon('right')}</button>
+        <p>${escapeHtml(text)}</p></div>`;
+    }).join('')}`;
+}
+
+$('#trouble').onclick = () => {
+  troubleshooting = true;
+  render();
+};
+$('#checks').onclick = e => {
+  const btn = e.target.closest('button[data-kind]');
+  if (!btn) return;
+  const {kind,index} = btn.dataset;
+  switchTo(kind,items(kind)[index]);
+  if (matchMedia('(max-width: 760px)').matches) $('#detail').scrollIntoView({block:'start'});
+};
+
 reset(samples[0]);
 </script>
 </body>
