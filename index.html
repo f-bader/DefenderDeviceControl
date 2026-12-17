@@ -183,17 +183,33 @@ tbody tr:hover {background:var(--hover)}
 code {font:13px/1.45 Consolas,monospace;color:var(--text);padding:2px 6px;border-radius:4px;background:var(--soft);font-variant-numeric:tabular-nums}
 .badge {font-size:12.5px;line-height:1.4;font-weight:600;padding:4px 9px;gap:5px;border-radius:14px;white-space:nowrap}
 .badge .glyph {width:14px;height:14px;stroke-width:2}
-.Allow {color:#137644}
-.Deny {color:#bf303c}
-.AuditDenied {color:#a65500}
-.dark .Allow,.dark .tile.printer {color:#6bddb1}
-.dark .Deny,.dark .remove {color:#ff9090}
+.Allow,.individual {color:#137644}
+.Deny,.broad {color:#bf303c}
+.AuditDenied,.shared {color:#a65500}
+.dark .Allow,.dark .individual,.dark .tile.printer {color:#6bddb1}
+.dark .Deny,.dark .broad,.dark .remove {color:#ff9090}
 .dark .AuditAllowed,.dark .tile.shield {color:#c6a9ff}
-.dark .AuditDenied,.dark .tile.disc {color:#ffba76}
+.dark .AuditDenied,.dark .shared,.dark .tile.disc {color:#ffba76}
 small {display:block;color:var(--sub);font-weight:400;font-size:13px}
 .compat {display:flex;align-items:flex-start;gap:7px;margin-top:8px}
 .compat .glyph {color:var(--blue);width:16px;height:16px;margin-top:1px}
 td small {margin-top:3px;font-size:12px}
+.identifier {margin-top:6px;display:block;width:fit-content;font-size:12px;padding:2px 8px;white-space:normal}
+#scopeHelp {margin-top:9px;font-size:13px;line-height:1.55}
+#scopeHelp .identifier {display:inline-flex;margin:0 6px 0 0}
+.scope-note {display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:10px 12px;border-radius:6px;
+  background:color-mix(in srgb,#e9a100 12%,var(--panel));font-size:13px;overflow-wrap:anywhere}
+.scope-note .glyph {color:#a65500}
+.dark .scope-note .glyph {color:#ffba76}
+.chooser {text-align:left;width:100%;border-bottom:1px solid var(--line);font-size:13.5px}
+.chooser summary {display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600;cursor:pointer;padding:13px 0;list-style:none}
+.chooser summary::-webkit-details-marker {display:none}
+.chooser[open] .down {transform:rotate(180deg)}
+.chooser .steps {padding:0 0 12px}
+@media(min-width:761px) {
+  .chooser .steps dl {display:grid;grid-template-columns:30% 1fr;gap:8px 14px}
+  .chooser .steps dd {margin:0}
+}
 .empty,.empty-state {text-align:center;padding:35px 12px;color:var(--sub)}
 .empty-state {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:450px}
 .empty-state>svg {width:50px;height:50px;color:var(--blue)}
@@ -986,6 +1002,76 @@ function descriptorSupport(tag, val) {
   }
 }
 
+function identifierInfo(tag, val = '') {
+  if (tag === 'VID_PID' && /^_|_$|[*?]/.test(val))
+    return ['broad','Partial vendor/product ID','An omitted part or wildcard can match other products or vendors. Use both four-digit codes for one product.'];
+  if (tag === 'InstancePathId' && /[*?]/.test(val))
+    return ['shared','Instance pattern','A wildcard can match several devices. Keep the full serial and limit the wildcard to the variable slot suffix.'];
+  const all = mac ? 'Match all' : 'MatchAll';
+  switch (tag) {
+    case 'PrimaryId': case 'primaryId':
+      return ['broad','Device family',`Use for baseline rules across an entire family. Choose ${all} to narrow the family with other conditions.`];
+    case 'InstancePathId':
+      return ['individual','Device instance','Target a Windows instance. Check the path on each host and keep the serial portion intact when using a wildcard.'];
+    case 'DeviceId':
+      return ['shared','Device model','Use for devices sharing a model and revision. Add a verified serial number to select one drive.'];
+    case 'HardwareId':
+      return ['shared','Hardware type','Use for compatible hardware. Multiple units and models can share this ID.'];
+    case 'FriendlyNameId':
+      return ['shared','Shared name','Use for devices or print queues with this name. Other devices can use the same name.'];
+    case 'BusId':
+      return ['broad','Bus type','Use to filter a whole bus such as USB. Combine with a device identifier for exceptions.'];
+    case 'SerialNumberId': case 'serialNumber':
+      return ['individual','Individual device',`For one device, verify its serial and combine it with vendor and product IDs using ${all}. Serials can be missing or reused.`];
+    case 'VID_PID':
+      return ['shared','Product','Matches every unit with this vendor and product pair. For one drive, add SerialNumberId and use MatchAll.'];
+    case 'VID': case 'vendorId':
+      return ['broad','Vendor','Use for all products from a vendor. Require the product ID as well to narrow the match.'];
+    case 'PID': case 'productId':
+      return ['broad','Product code','Different vendors can reuse the same product code. Require the vendor ID as well.'];
+    case 'PrinterConnectionId':
+      return ['broad','Connection type','Use for all printers with this connection. Add a queue name with MatchAll for a narrower match.'];
+    case 'DeviceEncryptionStateId': case 'encryption':
+      return ['attribute','Encryption state','Use to require encryption alongside device criteria. Any device in the selected state can match this condition.'];
+    case 'groupId':
+      return ['attribute','Referenced group','Reuse the matching devices of an earlier group. Review its conditions before granting access.'];
+    case 'mediaSerialNumber':
+      return ['individual','Individual SD card','Use the verified serial of the inserted card. The device serial identifies the reader.'];
+    case 'mediaProductName':
+      return ['shared','SD card product','Use for cards sharing a product name. Add the SD card serial number for one card.'];
+    case 'mediaApplicationId':
+      return ['shared','SD card application','Use for cards sharing an application ID. Add the SD card serial number for one card.'];
+  }
+}
+
+function identifierBadge(tag, val, explain = false) {
+  const info = identifierInfo(tag,val);
+  if (!info) return '';
+  const [level,label,advice] = info;
+  return `<span class="badge identifier ${level}">${label}</span>${explain ? advice : ''}`;
+}
+
+function identifierGuide() {
+  const examples = mac ? [
+    ['One USB drive','Match all of Vendor ID, Product ID and a verified Serial number.'],
+    ['Several approved devices','Match any of their verified serial numbers.'],
+    ['One product line','Match all of Vendor ID and Product ID.'],
+    ['Encrypted removable media','Match all of the removable media family and APFS encryption.'],
+    ['All removable media','Choose Device family and select Removable media for a baseline rule.'],
+    ['One SD card','Use SD card serial number. Serial number refers to the reader.']
+  ] : [
+    ['One USB drive','Use MatchAll with VID_PID and a verified SerialNumberId.'],
+    ['Several approved drives','Use MatchAny with one SerialNumberId per drive.'],
+    ['One product line','Use the full VID_PID pair, such as 1234_ABCD.'],
+    ['Encrypted removable media','Use MatchAll with PrimaryId = RemovableMediaDevices and DeviceEncryptionStateId = BitlockerEncrypted.'],
+    ['All removable storage','Use PrimaryId = RemovableMediaDevices for a baseline rule.'],
+    ['USB printers','Use MatchAll with PrimaryId = PrinterDevices and PrinterConnectionId = USB.']
+  ];
+  return `<details class="chooser"><summary>${icon('book')}Which identifier should I use?${icon('down')}</summary>
+    <div class="steps"><dl>${examples.map(([goal,how]) => `<dt>${goal}</dt><dd>${how}</dd>`).join('')}</dl>
+    <small>Scope labels describe each condition on its own. Check serial numbers against your inventory and test with an unapproved device of the same model.</small></div></details>`;
+}
+
 function advancedGroupNote(type) {
   if (!['Network', 'VPNConnection', 'File', 'PrintJob'].includes(type)) return '';
   const scope = type === 'PrintJob' ? 'Windows print jobs only.' : 'Windows only.';
@@ -1112,7 +1198,8 @@ function bindCopy(panel) {
 function descriptorFields(d) {
   const names = d && !descriptors.includes(d.tagName) ? [d.tagName, ...descriptors] : descriptors;
   return select('property','Property',names,d?.tagName) +
-    `<div><div id="descriptor"></div><small class="compat" hidden>${icon('info')}<span id="support" role="status"></span></small></div><div id="lookup"></div>`;
+    `<div><div id="descriptor"></div><div id="scopeHelp" role="status"></div>
+      <small class="compat" hidden>${icon('info')}<span id="support" role="status"></span></small></div><div id="lookup"></div>`;
 }
 function bindDescriptor(d) {
   const update = () => {
@@ -1129,6 +1216,9 @@ function bindDescriptor(d) {
     };
     if (tag === 'PrimaryId') $('#val').onchange = updateSupport;
     updateSupport();
+    const showScope = () => $('#scopeHelp').innerHTML = identifierBadge(tag,field('val'),true);
+    if (tag === 'VID_PID' || tag === 'InstancePathId') $('#val').oninput = showScope;
+    showScope();
     showDescriptorHelp(tag);
   };
   $('#property').onchange = update;
@@ -1496,7 +1586,8 @@ function editMacItem(item) {
 }
 
 function macClauseFields(c) {
-  return select('property','Property',Object.keys(macProperties),c?.$type,macProperties) + '<div id="condition"></div>';
+  return select('property','Property',Object.keys(macProperties),c?.$type,macProperties) +
+    '<div><div id="condition"></div><div id="scopeHelp" role="status"></div></div>';
 }
 function bindMacClause(c, group) {
   const update = () => {
@@ -1518,6 +1609,7 @@ function bindMacClause(c, group) {
       hint = 'Choose or paste the ID of an earlier group in the policy.';
     }
     $('#condition').innerHTML = control + (hint ? `<small class="compat">${icon('info')}${hint}</small>` : '');
+    $('#scopeHelp').innerHTML = identifierBadge(tag,original,true);
   };
   $('#property').onchange = update;
   update();
@@ -1534,13 +1626,15 @@ function readMacClause() {
 function macConditions(group) {
   const q = group.query;
   const nested = !q.clauses || q.clauses.some(c => c.clauses || c.query);
-  const sdCard = macLeaves(q).some(c => c.$type.startsWith('media'));
+  const properties = new Set(macLeaves(q).map(c => c.$type));
+  const sdCard = [...properties].some(tag => tag.startsWith('media'));
   return `<div class="section table-title"><h2>Conditions <span class="count">${macMatch[q.$type] || 'Not'}</span></h2>
     ${nested ? button('xml','code','Edit in JSON') : button('add-row','plus','Add condition')}</div>` +
     (sdCard ? `<small class="compat">${icon('info')}SD card conditions require Defender 101.26021 or later. The published schema may flag these fields.</small>` : '') +
-    (nested ? `<pre class="mono query">${escapeHtml(JSON.stringify(q,null,2))}</pre>` :
+    (nested ? `<div class="chips">${[...properties].map(tag => identifierBadge(tag)).join('')}</div>
+      <pre class="mono query">${escapeHtml(JSON.stringify(q,null,2))}</pre>` :
     `<div class="table-wrap"><table><thead><tr><th>Property</th><th>Value</th><th></th></tr></thead><tbody>
-    ${q.clauses.map((c,i) => `<tr data-row="${i}"><td>${macProperties[c.$type]}</td>
+    ${q.clauses.map((c,i) => `<tr data-row="${i}"><td>${macProperties[c.$type]}${identifierBadge(c.$type)}</td>
       <td class="break">${escapeHtml(c.$type === 'primaryId' ? macFamilies[c.value] :
         c.$type === 'groupId' ? findGroup(c.value)?.name || c.value : c.value)}</td>
       <td>${button('edit-row','edit','Edit condition ' + (i+1),'icon')}</td></tr>`).join('')}
@@ -1698,7 +1792,8 @@ function renderList() {
 }
 
 function render() {
-  renderTroubleshooting();
+  const findings = inspectPolicy();
+  renderTroubleshooting(findings);
   for (const kind of Object.keys(types)) {
     $('#' + kind).setAttribute('aria-pressed', !troubleshooting && kind === view);
     $('#' + kind + ' .count').textContent = items(kind).length;
@@ -1714,7 +1809,7 @@ function render() {
   const el = current();
   const source = button('xml', 'code', mac ? 'View JSON' : 'View XML', 'outline');
   if (!el) {
-    $('#detail').innerHTML = `<div class="empty-state">${icon(isRule() ? 'shield' : 'devices')}
+    $('#detail').innerHTML = `${isRule() ? '' : identifierGuide()}<div class="empty-state">${icon(isRule() ? 'shield' : 'devices')}
       <h2>No ${label}s</h2>${button('create', 'plus', 'New ' + label, 'primary')}${source}</div>`;
     return;
   }
@@ -1722,7 +1817,7 @@ function render() {
       <div class="identity"><h1>${escapeHtml(labelOf(el))}</h1>
       <div class="id"><span>${escapeHtml(idOf(el))}</span>${button('copy','copy','Copy ID','icon')}</div></div>
       <div class="actions">${source}${button('edit','edit','Edit ' + label,'icon')}${button('delete','trash','Delete ' + label,'icon')}</div>
-    </div>${isRule() ? ruleBody(el) : groupBody(el)}`;
+    </div>${isRule() ? ruleBody(el) : groupBody(el,findings)}`;
 }
 
 function groupChip(id) {
@@ -1772,16 +1867,20 @@ function ruleBody(rule) {
     <tbody>${rows.map(mac ? macEntryRow : entryRow).join('')}</tbody></table></div>${rows.length ? '' : '<p class="empty">No access entries</p>'}`;
 }
 
-function groupBody(g) {
+function groupBody(g,findings) {
   const linked = items('rules').filter(r => mac ? listNames.some(k => refs(r,k).some(id => same(id,g.id))) :
     [...r.getElementsByTagName('GroupId')].some(n => same(n.textContent,idOf(g))));
   const type = mac ? 'Device' : g.getAttribute('Type') || 'Device';
   const device = type === 'Device';
+  const index = items('groups').indexOf(g);
+  const warnings = findings.filter(f => f.scope && f.index === index);
   return `<div class="assign"><div class="section"><h2>Assigned rules</h2></div>
     <div class="chips">${linked.map(r => `<button class="chip" data-rule="${items('rules').indexOf(r)}">${icon('shield')}${escapeHtml(labelOf(r))}</button>`).join('') || 'None'}</div></div>
+    ${device ? identifierGuide() : ''}
+    ${warnings.map(f => `<div class="scope-note" role="status">${icon('info')}${escapeHtml(f.text)}</div>`).join('')}
     ${mac ? macConditions(g) : device ? `<div class="section table-title"><h2>Descriptors <span class="count">${escapeHtml(value(g,'MatchType'))}</span></h2>${button('add-row','plus','Add descriptor')}</div>
     <div class="table-wrap"><table><thead><tr><th>Property</th><th>Value</th><th></th></tr></thead><tbody>
-    ${descriptorList(g).map((d,i) => `<tr data-row="${i}"><td>${escapeHtml(d.tagName)}</td><td class="break">${escapeHtml(d.textContent)}
+    ${descriptorList(g).map((d,i) => `<tr data-row="${i}"><td>${escapeHtml(d.tagName)}${identifierBadge(d.tagName,d.textContent.trim())}</td><td class="break">${escapeHtml(d.textContent)}
     <small>${descriptorSupport(d.tagName, d.textContent.trim())}</small></td>
     <td>${button('edit-row','edit','Edit descriptor ' + (i+1),'icon')}</td></tr>`).join('')}
     </tbody></table></div>` : `${advancedGroupNote(type)}<p class="empty">Edit this ${escapeHtml(type)} group in View XML.</p>`}`;
@@ -2218,12 +2317,62 @@ mdatp device-control policy rules list`,
   }).join('');
 }
 
+// Check alternatives at the same level. A nested AND or a negation changes what a clause can match.
+function identifierScope(match, conditions, warn) {
+  const any = ['MatchAny','any','or'].includes(match);
+  if (!any && !['MatchAll','all','and'].includes(match)) return;
+  const parts = conditions.map(c => {
+    if (c.clauses) return identifierScope(c.$type,c.clauses,warn);
+    const tag = c.$type;
+    const info = identifierInfo(tag,c.value);
+    if (!info || tag === 'groupId') return;
+    const [level,label,advice] = info;
+    return {tag,label,advice,level,wide:level !== 'individual',value:c.value};
+  });
+  const direct = parts.filter(p => p?.tag);
+  const tags = new Set(direct.map(p => p.tag));
+  const vendor = tags.has('VID') || tags.has('vendorId');
+  const product = tags.has('PID') || tags.has('productId');
+  const family = direct.find(p => ['PrimaryId','primaryId'].includes(p.tag));
+  const narrow = parts.some(p => p?.wide === false);
+  const other = direct.find(p => p.wide);
+  let warning;
+  if (any && (tags.size > 1 || (family && conditions.length > direct.length))) {
+    const either = mac ? 'Match any' : 'MatchAny';
+    const both = mac ? 'Match all' : 'MatchAll';
+    if (family?.value === 'PrinterDevices' && tags.has('PrinterConnectionId')) {
+      warning = 'PrinterDevices already includes all printers. Use MatchAll to require the connection type.';
+    } else if (family) {
+      const name = mac ? macFamilies[family.value] : family.value;
+      warning = `${either} includes the entire ${name} family. Other conditions do not narrow it. Use ${both} to require all compatible conditions.`;
+    } else if (vendor && product) {
+      warning = `With ${either}, the vendor ID or product ID alone is enough. Use ${both} to require the pair.`;
+    } else if (narrow && other) {
+      warning = `${either} lets “${other.label}” match on its own. Use ${both} if the individual device must also match.`;
+    }
+  }
+  if (warning) warn(warning);
+  if (!parts.length) return;
+  const broad = direct.find(p => p.level === 'broad' && !['PrimaryId','primaryId','PrinterConnectionId'].includes(p.tag));
+  const restricted = (vendor && product) || direct.length !== parts.length ||
+    direct.some(p => p.level === 'shared' || p.level === 'individual');
+  // A serial or instance narrows an intersection. In a union, one wider alternative is enough.
+  return {
+    wide:any ? parts.some(p => p?.wide) : parts.every(p => p?.wide),
+    allowance:!warning && (any || !restricted) ? broad : undefined
+  };
+}
+
 // These checks describe the draft. They never alter the policy or prevent a download.
 function inspectPolicy() {
   const findings = [], groups = items('groups'), rules = items('rules');
   const groupMap = new Map(), ids = new Map(), decisions = new Map();
   function note(kind,index,text) {
     findings.push({kind,index,text});
+  }
+  const scopes = [];
+  function scopeNote(index,text) {
+    findings.push({kind:'groups',index,text,scope:true});
   }
   function record(item,kind,index,part) {
     const id = idOf(item);
@@ -2252,6 +2401,7 @@ function inspectPolicy() {
       }
       const q = g.query;
       if (!q.clauses) return;
+      scopes[i] = identifierScope(q.$type,q.clauses,msg => scopeNote(i,msg));
       const families = q.clauses.filter(c => c.$type === 'primaryId').map(c => macFamilies[c.value]);
       if (['all','and'].includes(q.$type) && new Set(families).size > 1)
         warn('This group requires several device families. Check whether you need Match any.');
@@ -2260,6 +2410,7 @@ function inspectPolicy() {
     }
     if ((g.getAttribute('Type') || 'Device') !== 'Device') return;
     const match = value(g,'MatchType'), list = descriptorList(g);
+    scopes[i] = identifierScope(match,list.map(d => ({$type:d.tagName,value:d.textContent.trim()})),msg => scopeNote(i,msg));
     if (!matchTypes.includes(match)) warn('Select a valid match type.');
     if (!list.length || list.some(d => !d.textContent.trim() && !d.children.length)) warn('Supply a value for each descriptor.');
     const primary = list.filter(d => d.tagName === 'PrimaryId').map(d => d.textContent.trim());
@@ -2273,10 +2424,8 @@ function inspectPolicy() {
       if ((printer || connection) && diskOnly) warn(diskOnly.tagName + ' does not apply to printers. Check the MatchAll conditions.');
       if (storage && connection) warn('PrinterConnectionId applies only to printers. Check the device family.');
     }
-    if (match === 'MatchAny' && printer && connection)
-      warn('PrinterDevices already includes all printers. The connection type does not limit this MatchAny group.');
     if (match === 'MatchAny' && ((printer && diskOnly) || (storage && connection)))
-      warn('MatchAny can include both printers and storage devices. Check the intended scope.');
+      scopeNote(i,'MatchAny can include both printers and storage devices. Check the intended scope.');
     if (match === 'MatchAll' || (match === 'MatchAny' && list.every(d => ['PrimaryId','PrinterConnectionId'].includes(d.tagName)))) {
       if ((printer || connection) && !storage) return 'printer';
       if (storage && !printer && !connection) return 'storage';
@@ -2306,6 +2455,19 @@ function inspectPolicy() {
     if (scope.size > 1) warn('The included groups require different device families. The device must match every included group.');
     const rows = entries(r);
     if (!rows.length) warn('Add an access entry.');
+    const actions = new Set(rows.map(e => mac ? macActions[e.enforcement.$type] : value(e,'Type')));
+    if (!inline && actions.has('Allow') && lists[0].length === 1) {
+      const pos = groupMap.get(lists[0][0]);
+      const broad = scopes[pos]?.allowance;
+      if (broad) scopeNote(pos,`“${labelOf(r)}” grants access based on a broad match (“${broad.label}”). ${broad.advice}`);
+    }
+    if (actions.has('Deny')) {
+      for (const id of new Set(lists[1])) {
+        const pos = groupMap.get(id);
+        if (scopes[pos]?.wide)
+          scopeNote(pos,`Every matching device is exempt from the deny rule “${labelOf(r)}”. Verify the exclusion or narrow it to the approved devices.`);
+      }
+    }
     const disabled = new Set();
     rows.forEach((entry,j) => {
       const part = 'Entry ' + (j+1);
@@ -2352,8 +2514,7 @@ function inspectPolicy() {
 }
 
 let troubleshooting = false;
-function renderTroubleshooting() {
-  const findings = inspectPolicy();
+function renderTroubleshooting(findings) {
   const badge = $('#trouble .count');
   badge.hidden = !findings.length;
   badge.textContent = findings.length;
